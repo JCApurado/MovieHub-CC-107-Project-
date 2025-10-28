@@ -25,7 +25,7 @@
         android:id="@+id/textView2"
         android:layout_width="195dp"
         android:layout_height="81dp"
-        android:fontFamily="@font/HARLOWSI"
+        android:fontFamily="@font/harlowsi"
         android:gravity="center"
         android:textColor="@color/white"
         android:text="MovieHub"
@@ -49,14 +49,15 @@
         android:id="@+id/button"
         android:layout_width="202dp"
         android:layout_height="55dp"
-        android:text="Login"
-        android:textSize="26dp"
-        android:textColor="@color/grey"
         android:backgroundTint="@color/black"
+        android:text="Login"
+        android:textColor="@color/grey"
+        android:textSize="26dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.507"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.443" />
+        app:layout_constraintVertical_bias="0.43" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

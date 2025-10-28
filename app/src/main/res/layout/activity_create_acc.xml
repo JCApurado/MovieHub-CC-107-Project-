@@ -45,7 +45,7 @@
         android:id="@+id/textView2"
         android:layout_width="195dp"
         android:layout_height="81dp"
-        android:fontFamily="@font/HARLOWSI"
+        android:fontFamily="@font/harlowsi"
         android:gravity="center"
         android:text="MovieHub"
         android:textColor="@color/white"

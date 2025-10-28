@@ -12,7 +12,7 @@
         android:id="@+id/textView2"
         android:layout_width="195dp"
         android:layout_height="81dp"
-        android:fontFamily="@font/HARLOWSI"
+        android:fontFamily="@font/harlowsi"
         android:gravity="center"
         android:text="MovieHub"
         android:textColor="@color/white"
@@ -49,10 +49,9 @@
         android:textColorHint="@color/grey"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.462" />
+        app:layout_constraintVertical_bias="0.433" />
 
     <EditText
         android:id="@+id/editTextTextPassword"
@@ -68,7 +67,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.539" />
+        app:layout_constraintVertical_bias="0.521" />
 
     <Button
         android:id="@+id/button3"
