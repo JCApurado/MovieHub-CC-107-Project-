@@ -69,6 +69,7 @@
                     android:layout_weight="2"
                     android:background="@drawable/blackborder"
                     android:padding="8dp"
+                    android:inputType="text"
                     android:text="USERNAME"
                     android:textColor="@color/grey"
                     android:textColorHint="@android:color/darker_gray" />
@@ -95,7 +96,8 @@
                     android:layout_height="58dp"
                     android:background="@drawable/blackborder"
                     android:padding="8dp"
-                    android:text="BIRTH DATE (EWW MINOR)"
+                    android:inputType="date"
+                    android:text="BIRTH DATE"
                     android:textColor="@color/grey"
                     android:textColorHint="@android:color/darker_gray" />
             </LinearLayout>
@@ -121,7 +123,8 @@
                     android:layout_weight="2"
                     android:background="@drawable/blackborder"
                     android:padding="8dp"
-                    android:text="EMAIL ADRESS"
+                    android:inputType="textEmailAddress"
+                    android:text="EMAIL ADDRESS"
                     android:textColor="@color/grey"
                     android:textColorHint="@android:color/darker_gray" />
             </LinearLayout>
@@ -147,6 +150,7 @@
                     android:layout_weight="2"
                     android:background="@drawable/blackborder"
                     android:padding="8dp"
+                    android:inputType="number"
                     android:text="MOBILE NUMBER"
                     android:textColor="@color/grey"
                     android:textColorHint="@android:color/darker_gray" />
