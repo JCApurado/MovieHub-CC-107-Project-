@@ -18,21 +18,6 @@
             android:name=".search"
             android:exported="false" />
         <activity
-            android:name=".profile_adult"
-            android:exported="false" />
-        <activity
-            android:name=".profile"
-            android:exported="false" />
-        <activity
-            android:name=".save"
-            android:exported="false" />
-        <activity
-            android:name=".Discovery"
-            android:exported="false" />
-        <activity
-            android:name=".Homepage"
-            android:exported="false" />
-        <activity
             android:name=".CreateAcc"
             android:exported="false" />
         <activity
@@ -42,7 +27,7 @@
             android:name=".MovieAccSelect"
             android:exported="false" />
         <activity
-            android:name=".MainActivity"
+            android:name=".BottomnavigationActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
