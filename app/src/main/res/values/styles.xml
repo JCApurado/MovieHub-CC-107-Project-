@@ -1,0 +1,17 @@
+<resources>
+    <style name="Poster">
+        <item name="android:layout_width">100dp</item>
+        <item name="android:layout_height">150dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:background">#000000</item>
+        <item name="android:scaleType">centerCrop</item>
+    </style>
+
+    <style name="Actor">
+        <item name="android:layout_width">100dp</item>
+        <item name="android:layout_height">150dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:background">#000000</item>
+        <item name="android:scaleType">centerCrop</item>
+    </style>
+</resources>
