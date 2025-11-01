@@ -27,7 +27,7 @@
             android:layout_toEndOf="@+id/back_arrow"
             android:layout_centerVertical="true"
             android:layout_marginStart="8dp"
-            android:background="@drawable/blackborder"
+            android:background="@drawable/border"
             android:iconifiedByDefault="false"
             android:queryHint="Search" />
 
@@ -137,7 +137,7 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <HorizontalScrollView
+            <!--<HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp">
@@ -153,7 +153,7 @@
                     <include layout="@layout/actor_item" />
 
                 </LinearLayout>
-            </HorizontalScrollView>
+            </HorizontalScrollView>-->
 
             <TextView
                 android:layout_width="wrap_content"
@@ -171,7 +171,7 @@
                 app:cardBackgroundColor="#1C1C1E"
                 app:cardCornerRadius="8dp">
 
-                <RelativeLayout
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="16dp">
@@ -180,16 +180,26 @@
                         android:id="@+id/rating_text"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginEnd="250dp"
                         android:text="10/10"
                         android:textColor="@android:color/white"
                         android:textSize="36sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
                     <LinearLayout
+                        android:id="@+id/linearLayout3"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:orientation="vertical">
+                        android:layout_marginTop="16dp"
+                        android:layout_marginBottom="16dp"
+                        android:orientation="vertical"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent">
 
                         <LinearLayout
                             android:layout_width="wrap_content"
@@ -212,13 +222,13 @@
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:layout_marginTop="8dp">
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical">
 
                             <ImageView
                                 android:layout_width="24dp"
                                 android:layout_height="24dp"
-                                android:src="@drawable/rottentomatoes"/>
+                                android:src="@drawable/rottentomatoes" />
 
                             <TextView
                                 android:layout_width="wrap_content"
@@ -231,8 +241,8 @@
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:layout_marginTop="8dp">
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical">
 
                             <ImageView
                                 android:layout_width="24dp"
@@ -249,7 +259,7 @@
 
                     </LinearLayout>
 
-                </RelativeLayout>
+                </androidx.constraintlayout.widget.ConstraintLayout>
 
             </androidx.cardview.widget.CardView>
 

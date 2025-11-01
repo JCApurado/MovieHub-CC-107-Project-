@@ -39,7 +39,7 @@
 
         <SearchView
             android:layout_marginStart="12dp"
-            android:layout_width="241dp"
+            android:layout_width="260dp"
             android:layout_height="40dp"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
@@ -69,22 +69,11 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <HorizontalScrollView
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/trending_movie"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                </LinearLayout>
-            </HorizontalScrollView>
+                android:paddingBottom="10dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -95,94 +84,12 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <HorizontalScrollView
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/trending_shows"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
+                android:paddingBottom="10dp"/>
 
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                </LinearLayout>
-            </HorizontalScrollView>
-
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Best In Each Genre"
-                    android:textColor="@android:color/white"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
-                    android:src="@android:drawable/ic_menu_sort_by_size"
-                    app:tint="@android:color/white"/>
-            </RelativeLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Action"
-                android:textColor="@android:color/white"
-                android:textSize="16sp" />
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                </LinearLayout>
-            </HorizontalScrollView>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:text="Romance"
-                android:textColor="@android:color/white"
-                android:textSize="16sp" />
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                </LinearLayout>
-            </HorizontalScrollView>
 
         </LinearLayout>
     </ScrollView>

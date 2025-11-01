@@ -40,7 +40,7 @@
 
         <SearchView
             android:layout_marginStart="12dp"
-            android:layout_width="241dp"
+            android:layout_width="260dp"
             android:layout_height="40dp"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
@@ -229,22 +229,11 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <HorizontalScrollView
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_recent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                </LinearLayout>
-            </HorizontalScrollView>
+                android:paddingBottom="10dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -255,22 +244,11 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <HorizontalScrollView
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_trending_movies"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                </LinearLayout>
-            </HorizontalScrollView>
+                android:paddingBottom="10dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -281,22 +259,10 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <HorizontalScrollView
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_trending_shows"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                    <include layout="@layout/poster_item" />
-                </LinearLayout>
-            </HorizontalScrollView>
+                android:layout_height="wrap_content"/>
 
         </LinearLayout>
     </ScrollView>

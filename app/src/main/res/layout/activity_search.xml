@@ -27,7 +27,7 @@
             android:layout_toEndOf="@+id/back_arrow"
             android:layout_centerVertical="true"
             android:layout_marginStart="8dp"
-            android:background="@drawable/blackborder"
+            android:background="@drawable/border"
             android:iconifiedByDefault="false"
             android:queryHint="(MOVIE OR SHOW NAME)" />
 
