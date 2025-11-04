@@ -38,13 +38,12 @@ public class DiscoverFragment extends Fragment {
                 new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false)
         );
 
-        ArrayList<Movie> list = new ArrayList<>();
-        list.add(new Movie( "https://posterhouse.org/wp-content/uploads/2021/05/moonlight_0.jpg"));
+        /*list.add(new Movie( "https://posterhouse.org/wp-content/uploads/2021/05/moonlight_0.jpg"));
         list.add(new Movie( "https://i.ebayimg.com/images/g/FKsAAOSw8DZgGo2i/s-l1200.jpg"));
         list.add(new Movie( "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9lade51n35Gg_5nTbCxjncMjj6e0cQ8ofAA&s"));
         list.add(new Movie( "https://www.washingtonpost.com/graphics/2019/entertainment/oscar-nominees-movie-poster-design/img/black-panther-web.jpg"));
 
         MovieAdapter adapter = new MovieAdapter(getContext(), list);
-        recyclerView.setAdapter(adapter);
+        recyclerView.setAdapter(adapter);*/
     }
 }

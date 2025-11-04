@@ -1,16 +1,15 @@
 package com.example.movie;
 
 public class Movie {
-    private String posterUrl;
+    public String poster_path;
+    public String name; // for TV shows
+    public String title; // for movies
 
-    public Movie(String posterUrl) {
-        this.posterUrl = posterUrl;
-    }
-    public String getPosterUrl() {
-        return posterUrl;
+    public String getPoster() {
+        return Constants.IMAGE_BASE_URL + poster_path;
     }
 
-    public void setPosterUrl(String posterUrl) {
-        this.posterUrl = posterUrl;
+    public String getNameOrTitle() {
+        return title != null ? title : name;
     }
 }

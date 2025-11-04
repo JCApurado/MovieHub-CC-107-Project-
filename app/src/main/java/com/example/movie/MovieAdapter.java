@@ -9,17 +9,17 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-import com.example.movie.R;
-import com.example.movie.Movie;
 
-import java.util.ArrayList;
+import com.bumptech.glide.Glide;
+
+import java.util.List;
 
 public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> {
 
     private Context context;
-    private ArrayList<Movie> movieList;
+    private List<Movie> movieList;
 
-    public MovieAdapter(Context context, ArrayList<Movie> movieList) {
+    public MovieAdapter(Context context, List<Movie> movieList) {
         this.context = context;
         this.movieList = movieList;
     }
@@ -35,8 +35,14 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> 
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Movie movie = movieList.get(position);
 
-        // TODO: change to Glide/Picasso later
-        holder.imageView.setImageResource(R.drawable.placeholder);
+        // Load poster image with Glide
+        Glide.with(context)
+                .load(movie.getPoster())     // Full TMDB image URL
+                .placeholder(R.drawable.placeholder)  // Optional placeholder
+                .into(holder.imageView);
+
+        // If your poster_item layout has a title text, enable below:
+        // holder.textTitle.setText(movie.getNameOrTitle());
     }
 
     @Override
@@ -46,10 +52,12 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> 
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView imageView;
+        // TextView textTitle; // Uncomment if you show title
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             imageView = itemView.findViewById(R.id.posterImage);
+            // textTitle = itemView.findViewById(R.id.posterTitle);
         }
     }
 }
