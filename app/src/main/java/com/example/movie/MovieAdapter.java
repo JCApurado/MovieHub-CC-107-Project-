@@ -1,6 +1,7 @@
 package com.example.movie;
 
 import android.content.Context;
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,6 +44,16 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> 
 
         // If your poster_item layout has a title text, enable below:
         // holder.textTitle.setText(movie.getNameOrTitle());
+
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(context, movie_overview.class);
+            intent.putExtra("movie_id", movie.getId());
+            intent.putExtra("poster_path", movie.getPoster());
+            intent.putExtra("title", movie.getNameOrTitle());
+            intent.putExtra("year", movie.getReleaseDate());
+            context.startActivity(intent);
+        });
+
     }
 
     @Override
