@@ -7,7 +7,6 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
-import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.navigation.NavigationBarView;
 
@@ -40,8 +39,11 @@ public class BottomnavigationActivity extends AppCompatActivity {
             }
         });
 
-        // load default fragment
-        loadFragment(new HomeFragment());
+        if (getIntent().getBooleanExtra("load_home_fragment", false)) {
+            if (savedInstanceState == null) {
+                navigationView.setSelectedItemId(R.id.home);
+            }
+        }
     }
 
     private boolean loadFragment(Fragment fragment) {
