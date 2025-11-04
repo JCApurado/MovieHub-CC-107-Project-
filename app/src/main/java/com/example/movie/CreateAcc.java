@@ -1,24 +1,81 @@
+
 package com.example.movie;
 
+import android.content.ContentValues;
+import android.content.Intent;
+import android.database.sqlite.SQLiteDatabase;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 public class CreateAcc extends AppCompatActivity {
+
+    DatabaseHelper myDb;
+    EditText editTextUsername, editTextPassword, editTextName, editTextBirthday, editTextEmail, editTextPhone;
+    Button buttonCreate;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_create_acc);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+
+        myDb = new DatabaseHelper(this);
+        editTextUsername = findViewById(R.id.editTextUsername);
+        editTextPassword = findViewById(R.id.editTextPassword);
+        editTextName = findViewById(R.id.editTextName);
+        editTextBirthday = findViewById(R.id.editTextBirthday);
+        editTextEmail = findViewById(R.id.editTextEmail);
+        editTextPhone = findViewById(R.id.editTextPhone);
+        buttonCreate = findViewById(R.id.buttonCreate);
+
+        buttonCreate.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                String username = editTextUsername.getText().toString();
+                String password = editTextPassword.getText().toString();
+                String name = editTextName.getText().toString();
+                String birthday = editTextBirthday.getText().toString();
+                String email = editTextEmail.getText().toString();
+                String phone = editTextPhone.getText().toString();
+
+                if (username.isEmpty() || password.isEmpty() || name.isEmpty() || birthday.isEmpty() || email.isEmpty() || phone.isEmpty()) {
+                    Toast.makeText(CreateAcc.this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
+                } else {
+                    if (isUserExists(username)) {
+                        Toast.makeText(CreateAcc.this, "Username already exists", Toast.LENGTH_SHORT).show();
+                    } else {
+                        addUser(username, password, name, birthday, email, phone);
+                        Toast.makeText(CreateAcc.this, "Account Created Successfully", Toast.LENGTH_SHORT).show();
+                        Intent intent = new Intent(CreateAcc.this, Login.class);
+                        startActivity(intent);
+                        finish();
+                    }
+                }
+            }
         });
+    }
+
+    private boolean isUserExists(String username) {
+        SQLiteDatabase db = myDb.getReadableDatabase();
+        android.database.Cursor cursor = db.rawQuery("SELECT * FROM " + DatabaseHelper.TABLE_NAME + " WHERE USERNAME = ?", new String[]{username});
+        boolean exists = cursor.getCount() > 0;
+        cursor.close();
+        return exists;
+    }
+
+    private void addUser(String username, String password, String name, String birthday, String email, String phone) {
+        SQLiteDatabase db = myDb.getWritableDatabase();
+        ContentValues contentValues = new ContentValues();
+        contentValues.put(DatabaseHelper.COL_2, username);
+        contentValues.put(DatabaseHelper.COL_3, password);
+        contentValues.put(DatabaseHelper.COL_4, name);
+        contentValues.put(DatabaseHelper.COL_5, birthday);
+        contentValues.put(DatabaseHelper.COL_6, email);
+        contentValues.put(DatabaseHelper.COL_7, phone);
+        db.insert(DatabaseHelper.TABLE_NAME, null, contentValues);
     }
 }
