@@ -49,9 +49,9 @@ public class HomeFragment extends Fragment {
 
     private void loadTrendingMovies() {
         apiService.getTrendingMovies(Constants.TMDB_API_KEY)
-                .enqueue(new Callback<MovieResponse>() {
+                .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful()) {
                             List<Movie> movies = response.body().results;
                             recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
@@ -59,15 +59,15 @@ public class HomeFragment extends Fragment {
                     }
 
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
+                    public void onFailure(Call<Movie> call, Throwable t) { }
                 });
     }
 
     private void loadTrendingShows() {
         apiService.getTrendingShows(Constants.TMDB_API_KEY)
-                .enqueue(new Callback<MovieResponse>() {
+                .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful()) {
                             List<Movie> shows = response.body().results;
                             recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
@@ -75,7 +75,7 @@ public class HomeFragment extends Fragment {
                     }
 
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
+                    public void onFailure(Call<Movie> call, Throwable t) { }
                 });
     }
 }
