@@ -9,15 +9,16 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import com.example.movie.MovieAdapter;
-import com.example.movie.Movie;
-import com.example.movie.R;
+import java.util.List;
 
-import java.util.ArrayList;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class DiscoverFragment extends Fragment {
 
-    RecyclerView recyclerRecent, recyclerTrendingMovies, recyclerTrendingShows;
+    RecyclerView recyclerTrendingMovies, recyclerTrendingShows;
+    TmdbApi apiService;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -30,6 +31,11 @@ public class DiscoverFragment extends Fragment {
         setupRecycler(recyclerTrendingMovies);
         setupRecycler(recyclerTrendingShows);
 
+        apiService = RetrofitClient.getClient().create(TmdbApi.class);
+
+        loadTrendingMovies();
+        loadTrendingShows();
+
         return view;
     }
 
@@ -37,13 +43,37 @@ public class DiscoverFragment extends Fragment {
         recyclerView.setLayoutManager(
                 new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false)
         );
+    }
 
-        /*list.add(new Movie( "https://posterhouse.org/wp-content/uploads/2021/05/moonlight_0.jpg"));
-        list.add(new Movie( "https://i.ebayimg.com/images/g/FKsAAOSw8DZgGo2i/s-l1200.jpg"));
-        list.add(new Movie( "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9lade51n35Gg_5nTbCxjncMjj6e0cQ8ofAA&s"));
-        list.add(new Movie( "https://www.washingtonpost.com/graphics/2019/entertainment/oscar-nominees-movie-poster-design/img/black-panther-web.jpg"));
+    private void loadTrendingMovies() {
+        apiService.getTrendingMovies(Constants.TMDB_API_KEY)
+                .enqueue(new Callback<Movie>() {
+                    @Override
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
+                        if (response.isSuccessful()) {
+                            List<Movie> movies = response.body().results;
+                            recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
+                        }
+                    }
 
-        MovieAdapter adapter = new MovieAdapter(getContext(), list);
-        recyclerView.setAdapter(adapter);*/
+                    @Override
+                    public void onFailure(Call<Movie> call, Throwable t) { }
+                });
+    }
+
+    private void loadTrendingShows() {
+        apiService.getTrendingShows(Constants.TMDB_API_KEY)
+                .enqueue(new Callback<Movie>() {
+                    @Override
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
+                        if (response.isSuccessful()) {
+                            List<Movie> shows = response.body().results;
+                            recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<Movie> call, Throwable t) { }
+                });
     }
 }

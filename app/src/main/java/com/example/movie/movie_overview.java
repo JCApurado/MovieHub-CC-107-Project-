@@ -38,8 +38,14 @@ public class movie_overview extends AppCompatActivity {
 
         int movieId = getIntent().getIntExtra("movie_id", -1);
 
+        int tvId = getIntent().getIntExtra("tv_id", -1);
+
         if (movieId != -1) {
             fetchMovieDetails(movieId);
+        }
+
+        if (tvId != -1) {
+            fetchTVDetails(tvId);
         }
 
 
@@ -54,19 +60,19 @@ public class movie_overview extends AppCompatActivity {
     private void fetchMovieDetails(int movieId) {
         api = RetrofitClient.getClient().create(TmdbApi.class);
 
-        Call<MovieResponse> call = api.getMovieDetails(movieId, Constants.TMDB_API_KEY);
-        call.enqueue(new Callback<MovieResponse>() {
+        Call<Movie> call = api.getMovieDetails(movieId, Constants.TMDB_API_KEY);
+        call.enqueue(new Callback<Movie>() {
             @Override
-            public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+            public void onResponse(Call<Movie> call, Response<Movie> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    MovieResponse movie = response.body();
+                    Movie movie = response.body();
 
-                    titleText.setText(movie.getTitle());
+                    titleText.setText(movie.getNameOrTitle());
                     overviewText.setText(movie.getOverview());
                     releaseDateText.setText("Release: " + movie.getReleaseDate());
-                    ratingText.setText(movie.getVoteAverage() + "/10");
+                    ratingText.setText(movie.getRating() + "/10");
 
-                    String imageUrl = "https://image.tmdb.org/t/p/w500" + movie.getPosterPath();
+                    String imageUrl = "https://image.tmdb.org/t/p/w500" + movie.getPoster();
                     Glide.with(movie_overview.this)
                             .load(imageUrl)
                             .into(posterImage);
@@ -74,7 +80,35 @@ public class movie_overview extends AppCompatActivity {
             }
 
             @Override
-            public void onFailure(Call<MovieResponse> call, Throwable t) {
+            public void onFailure(Call<Movie> call, Throwable t) {
+                overviewText.setText("Failed to load movie details.");
+            }
+        });
+    }
+    private void fetchTVDetails(int tvId) {
+        api = RetrofitClient.getClient().create(TmdbApi.class);
+
+        Call<Movie> call = api.getTvDetails(tvId, Constants.TMDB_API_KEY);
+        call.enqueue(new Callback<Movie>() {
+            @Override
+            public void onResponse(Call<Movie> call, Response<Movie> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    Movie movie = response.body();
+
+                    titleText.setText(movie.getNameOrTitle());
+                    overviewText.setText(movie.getOverview());
+                    releaseDateText.setText("Release: " + movie.getReleaseDate());
+                    ratingText.setText(movie.getRating() + "/10");
+
+                    String imageUrl = "https://image.tmdb.org/t/p/w500" + movie.getPoster();
+                    Glide.with(movie_overview.this)
+                            .load(imageUrl)
+                            .into(posterImage);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Movie> call, Throwable t) {
                 overviewText.setText("Failed to load movie details.");
             }
         });
