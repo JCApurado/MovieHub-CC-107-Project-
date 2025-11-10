@@ -4,10 +4,7 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,8 +30,7 @@ public class DiscoverFragment extends Fragment {
     private Map<String, Integer> tvShowGenres;
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_discover, container, false);
 
         recyclerTrendingMovies = view.findViewById(R.id.trending_movie);
@@ -47,6 +43,7 @@ public class DiscoverFragment extends Fragment {
         setupRecycler(recyclerTrendingShows);
 
         apiService = RetrofitClient.getClient().create(TmdbApi.class);
+        myDb = new DatabaseHelper(getContext());
 
         initializeGenres();
         loadTrendingMovies();
@@ -138,9 +135,7 @@ public class DiscoverFragment extends Fragment {
 
 
     private void setupRecycler(RecyclerView recyclerView) {
-        recyclerView.setLayoutManager(
-                new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false)
-        );
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
     }
 
     private void loadTrendingMovies() {
@@ -198,6 +193,9 @@ public class DiscoverFragment extends Fragment {
                     public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<Movie> shows = response.body().results;
+                            if (!includeAdult) {
+                                shows = shows.stream().filter(show -> !show.isAdult()).collect(Collectors.toList());
+                            }
                             recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
                         }
                     }

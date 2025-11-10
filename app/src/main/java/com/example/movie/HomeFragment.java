@@ -2,6 +2,7 @@ package com.example.movie;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -11,7 +12,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.SearchView;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -38,9 +42,10 @@ public class HomeFragment extends Fragment {
         setupRecycler(recyclerTrendingShows);
 
         apiService = RetrofitClient.getClient().create(TmdbApi.class);
+        myDb = new DatabaseHelper(getContext());
 
-        loadTrendingMovies();
-        loadTrendingShows();
+        SharedPreferences sharedPreferences = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        username = sharedPreferences.getString("username", null);
 
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
@@ -58,6 +63,31 @@ public class HomeFragment extends Fragment {
         });
 
         return view;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadAdultContentSetting();
+        loadMovies();
+        loadTrendingShows();
+    }
+
+    private void loadAdultContentSetting() {
+        if (username != null) {
+            try (Cursor cursor = myDb.getUserData(username)) {
+                if (cursor.moveToFirst()) {
+                    int adultContentIndex = cursor.getColumnIndex(DatabaseHelper.COL_8);
+                    if (adultContentIndex != -1) {
+                        includeAdult = cursor.getInt(adultContentIndex) == 1;
+                        Log.d(TAG, "Adult content setting loaded: " + includeAdult);
+                    }
+                }
+            }
+        } else {
+            includeAdult = false;
+            Log.d(TAG, "Guest user, adult content disabled.");
+        }
     }
 
     private void setupRecycler(RecyclerView recyclerView) {
@@ -89,6 +119,9 @@ public class HomeFragment extends Fragment {
                     public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
                         if (response.isSuccessful()) {
                             List<Movie> shows = response.body().results;
+                            if (!includeAdult) {
+                                shows = shows.stream().filter(show -> !show.isAdult()).collect(Collectors.toList());
+                            }
                             recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
                         }
                     }

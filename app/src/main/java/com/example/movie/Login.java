@@ -22,6 +22,16 @@ public class Login extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        SharedPreferences sharedPreferences = getSharedPreferences("user_prefs", MODE_PRIVATE);
+        if (sharedPreferences.contains("username")) {
+            Intent intent = new Intent(Login.this, BottomnavigationActivity.class);
+            intent.putExtra("load_home_fragment", true);
+            startActivity(intent);
+            finish();
+            return; 
+        }
+
         setContentView(R.layout.activity_login);
 
         myDb = new DatabaseHelper(this);

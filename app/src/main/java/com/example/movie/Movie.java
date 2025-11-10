@@ -13,6 +13,7 @@ public class Movie {
     public int id;
     public String overview;
     public String release_date;
+    public boolean adult;
 
     public float vote_average;
 
@@ -38,5 +39,9 @@ public class Movie {
 
     public float getRating(){
         return vote_average;
+    }
+
+    public boolean isAdult() {
+        return adult;
     }
 }
