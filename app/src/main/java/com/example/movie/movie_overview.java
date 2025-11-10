@@ -112,6 +112,8 @@ public class movie_overview extends AppCompatActivity {
                 overviewText.setText("Failed to load movie details.");
             }
         });
+        ImageView backArrow = findViewById(R.id.back_arrow);
+        backArrow.setOnClickListener(v -> finish());
     }
 }
 
