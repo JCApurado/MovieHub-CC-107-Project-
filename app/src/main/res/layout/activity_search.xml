@@ -4,8 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/darkgrey"
-    tools:context=".search">
+    android:background="#000000"
+    tools:context=".SearchActivity">
 
     <RelativeLayout
         android:id="@+id/top_bar"
@@ -15,21 +15,22 @@
 
         <ImageView
             android:id="@+id/back_arrow"
-            android:layout_width="20dp"
-            android:layout_height="15dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_centerVertical="true"
-            android:src="@drawable/arrow"
+            android:src="@android:drawable/ic_media_previous"
             app:tint="@android:color/white" />
 
-        <SearchView
+        <TextView
+            android:id="@+id/query_text_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_toEndOf="@+id/back_arrow"
             android:layout_centerVertical="true"
             android:layout_marginStart="8dp"
-            android:background="@drawable/border"
-            android:iconifiedByDefault="false"
-            android:queryHint="(MOVIE OR SHOW NAME)" />
+            android:textColor="@android:color/white"
+            android:textSize="18sp"
+            tools:text="Results for: query"/>
 
     </RelativeLayout>
 
@@ -52,18 +53,20 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <GridLayout
+            <TextView
+                android:id="@+id/no_movies_textview"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="No movies found. Here are some trending movies:"
+                android:textColor="@android:color/white"
+                android:visibility="gone"
+                android:layout_marginTop="8dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/movies_recycler_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:columnCount="4">
-
-                <include layout="@layout/poster_item" />
-                <include layout="@layout/poster_item" />
-                <include layout="@layout/poster_item" />
-                <include layout="@layout/poster_item" />
-
-            </GridLayout>
+                android:layout_marginTop="8dp"/>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -74,18 +77,21 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <GridLayout
+            <TextView
+                android:id="@+id/no_shows_textview"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="No shows found. Here are some trending shows:"
+                android:textColor="@android:color/white"
+                android:visibility="gone"
+                android:layout_marginTop="8dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/shows_recycler_view"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:columnCount="4">
+                android:layout_marginTop="8dp"/>
 
-                <include layout="@layout/poster_item" />
-                <include layout="@layout/poster_item" />
-                <include layout="@layout/poster_item" />
-                <include layout="@layout/poster_item" />
-
-            </GridLayout>
         </LinearLayout>
     </ScrollView>
 </RelativeLayout>

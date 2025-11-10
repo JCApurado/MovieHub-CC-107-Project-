@@ -5,14 +5,13 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#141414"
-    tools:context=".save">
-
+    tools:context=".SavedFragment">
 
     <LinearLayout
-        android:padding="5dp"
         android:id="@+id/linearLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:padding="5dp">
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -39,11 +38,10 @@
         </LinearLayout>
 
         <SearchView
-            android:layout_marginStart="12dp"
+            android:id="@+id/search_view_saved"
             android:layout_width="260dp"
             android:layout_height="40dp"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
+            android:layout_marginStart="12dp"
             android:background="@drawable/border"
             android:iconifiedByDefault="false"
             android:queryHint="Search" />
@@ -52,7 +50,7 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:paddingTop="60dp">
+        android:layout_below="@id/linearLayout">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -60,11 +58,9 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:text="WILL WATCH"
                 android:textColor="@android:color/white"
                 android:textSize="18sp"
@@ -82,7 +78,7 @@
                 android:id="@+id/willwatch_movie"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingBottom="10dp"/>
+                android:paddingBottom="10dp" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -96,7 +92,7 @@
                 android:id="@+id/willwatch_show"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingBottom="10dp"/>
+                android:paddingBottom="10dp" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -119,7 +115,7 @@
                 android:id="@+id/bookmarked_movie"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingBottom="10dp"/>
+                android:paddingBottom="10dp" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -132,10 +128,10 @@
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/bookmarked_show"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:paddingBottom="10dp" />
 
         </LinearLayout>
     </ScrollView>
-
 
 </RelativeLayout>
