@@ -17,7 +17,7 @@
             android:name=".movie_overview"
             android:exported="false" />
         <activity
-            android:name=".search"
+            android:name=".SearchActivity"
             android:exported="false" />
         <activity
             android:name=".CreateAcc"
