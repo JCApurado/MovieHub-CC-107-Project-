@@ -30,8 +30,6 @@ public class HomeFragment extends Fragment {
     TmdbApi apiService;
     SearchView searchView;
     private static final String TAG = "HomeFragment";
-    private RecyclerView recyclerRecent, recyclerTrendingMovies, recyclerTrendingShows;
-    private TmdbApi apiService;
     private boolean includeAdult = false;
     private DatabaseHelper myDb;
     private String username;
@@ -41,20 +39,11 @@ public class HomeFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
 
+
         recyclerRecent = view.findViewById(R.id.recycler_recent);
         recyclerTrendingMovies = view.findViewById(R.id.recycler_trending_movies);
         recyclerTrendingShows = view.findViewById(R.id.recycler_trending_shows);
         searchView = view.findViewById(R.id.search_view_home);
-
-        setupRecycler(recyclerRecent);
-        setupRecycler(recyclerTrendingMovies);
-        setupRecycler(recyclerTrendingShows);
-
-        apiService = RetrofitClient.getClient().create(TmdbApi.class);
-
-        loadTrendingMovies();
-        loadTrendingShows();
-    }
 
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
@@ -71,7 +60,17 @@ public class HomeFragment extends Fragment {
             }
         });
 
+        setupRecycler(recyclerRecent);
+        setupRecycler(recyclerTrendingMovies);
+        setupRecycler(recyclerTrendingShows);
+
+        apiService = RetrofitClient.getClient().create(TmdbApi.class);
+
+        loadAdultContentSetting();
+        loadTrendingMovies();
+        loadTrendingShows();
         return view;
+    }
     private void loadAdultContentSetting() {
         if (username != null) {
             try (Cursor cursor = myDb.getUserData(username)) {
@@ -95,10 +94,9 @@ public class HomeFragment extends Fragment {
         );
     }
 
-    private void loadMovies() {
+    private void loadTrendingMovies() {
         Map<String, String> options = new HashMap<>();
         options.put("api_key", Constants.TMDB_API_KEY);
-        options.put("sort_by", "popularity.desc");
         options.put("include_adult", String.valueOf(includeAdult));
 
         if (!includeAdult) {
@@ -106,26 +104,38 @@ public class HomeFragment extends Fragment {
             options.put("certification.lte", "PG-13");
         }
 
-        apiService.getDiscoverMovies(options)
+        apiService.getTrendingMovies(options)
                 .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful()) {
                             List<Movie> movies = response.body().results;
+                            if (!includeAdult) {
+                                movies = movies.stream().filter(show -> !show.isAdult()).collect(Collectors.toList());
+                            }
                             recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
+                    public void onFailure(Call<Movie> call, Throwable t) { }
                 });
     }
 
     private void loadTrendingShows() {
-        apiService.getTrendingShows(Constants.TMDB_API_KEY, includeAdult)
+        Map<String, String> options = new HashMap<>();
+        options.put("api_key", Constants.TMDB_API_KEY);
+        options.put("include_adult", String.valueOf(includeAdult));
+
+        if (!includeAdult) {
+            options.put("certification_country", "US");
+            options.put("certification.lte", "PG-13");
+        }
+
+        apiService.getTrendingShows(options)
                 .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful()) {
                             List<Movie> shows = response.body().results;
                             if (!includeAdult) {

@@ -1,14 +1,19 @@
 package com.example.movie;
 
+import android.database.Cursor;
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -16,17 +21,28 @@ import retrofit2.Response;
 
 public class SearchActivity extends AppCompatActivity {
 
+
+    private static final String TAG = "SearchActivity";
+
     private RecyclerView recyclerViewMovies;
     private RecyclerView recyclerViewShows;
     private TmdbApi apiService;
     private String query;
+
+    private boolean includeAdult = false;
+
     private TextView noMoviesTextView;
     private TextView noShowsTextView;
+
+    private DatabaseHelper myDb;
+    private String username;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_search);
+
+        myDb = new DatabaseHelper(this);
 
         recyclerViewMovies = findViewById(R.id.movies_recycler_view);
         recyclerViewShows = findViewById(R.id.shows_recycler_view);
@@ -45,12 +61,30 @@ public class SearchActivity extends AppCompatActivity {
 
         searchMovies();
         searchShows();
+        loadAdultContentSetting();
 
         backArrow.setOnClickListener(v -> finish());
     }
 
+    private void loadAdultContentSetting() {
+        if (username != null) {
+            try (Cursor cursor = myDb.getUserData(username)) {
+                if (cursor.moveToFirst()) {
+                    int adultContentIndex = cursor.getColumnIndex(DatabaseHelper.COL_8);
+                    if (adultContentIndex != -1) {
+                        includeAdult = cursor.getInt(adultContentIndex) == 1;
+                        Log.d(TAG, "Adult content setting loaded: " + includeAdult);
+                    }
+                }
+            }
+        } else {
+            includeAdult = false;
+            Log.d(TAG, "Guest user, adult content disabled.");
+        }
+    }
+
     private void searchMovies() {
-        apiService.searchMovies(Constants.TMDB_API_KEY, query)
+        apiService.searchMovies(Constants.TMDB_API_KEY, query, includeAdult)
                 .enqueue(new Callback<MovieResponse>() {
                     @Override
                     public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
@@ -75,7 +109,7 @@ public class SearchActivity extends AppCompatActivity {
     }
 
     private void searchShows() {
-        apiService.searchShows(Constants.TMDB_API_KEY, query)
+        apiService.searchShows(Constants.TMDB_API_KEY, query, includeAdult)
                 .enqueue(new Callback<MovieResponse>() {
                     @Override
                     public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
@@ -100,10 +134,20 @@ public class SearchActivity extends AppCompatActivity {
     }
 
     private void loadTrendingMovies() {
-        apiService.getTrendingMovies(Constants.TMDB_API_KEY)
-                .enqueue(new Callback<MovieResponse>() {
+        Map<String, String> options = new HashMap<>();
+        options.put("api_key", Constants.TMDB_API_KEY);
+        options.put("sort_by", "popularity.desc");
+        options.put("include_adult", String.valueOf(includeAdult));
+
+        if (!includeAdult) {
+            options.put("certification_country", "US");
+            options.put("certification.lte", "PG-13");
+        }
+
+        apiService.getTrendingMovies(options)
+                .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful()) {
                             List<Movie> movies = response.body().results;
                             recyclerViewMovies.setAdapter(new MovieAdapter(SearchActivity.this, movies));
@@ -112,15 +156,25 @@ public class SearchActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
+                    public void onFailure(Call<Movie> call, Throwable t) { }
                 });
     }
 
     private void loadTrendingShows() {
-        apiService.getTrendingShows(Constants.TMDB_API_KEY)
-                .enqueue(new Callback<MovieResponse>() {
+        Map<String, String> options = new HashMap<>();
+        options.put("api_key", Constants.TMDB_API_KEY);
+        options.put("sort_by", "popularity.desc");
+        options.put("include_adult", String.valueOf(includeAdult));
+
+        if (!includeAdult) {
+            options.put("certification_country", "US");
+            options.put("certification.lte", "PG-13");
+        }
+
+        apiService.getTrendingShows(options)
+                .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful()) {
                             List<Movie> shows = response.body().results;
                             recyclerViewShows.setAdapter(new MovieAdapter(SearchActivity.this, shows));
@@ -129,7 +183,7 @@ public class SearchActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
+                    public void onFailure(Call<Movie> call, Throwable t) { }
                 });
     }
 }

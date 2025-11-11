@@ -24,6 +24,7 @@ import android.widget.SearchView;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -39,8 +40,6 @@ public class DiscoverFragment extends Fragment {
     private Map<String, Integer> movieGenres;
     private Map<String, Integer> tvShowGenres;
     private static final String TAG = "DiscoverFragment";
-    private RecyclerView recyclerTrendingMovies, recyclerTrendingShows;
-    private TmdbApi apiService;
     private boolean includeAdult = false;
     private DatabaseHelper myDb;
     private String username;
@@ -59,6 +58,7 @@ public class DiscoverFragment extends Fragment {
         setupRecycler(recyclerTrendingShows);
 
         apiService = RetrofitClient.getClient().create(TmdbApi.class);
+
 
         initializeGenres();
         loadTrendingMovies();
@@ -177,7 +177,7 @@ public class DiscoverFragment extends Fragment {
     public void onResume() {
         super.onResume();
         loadAdultContentSetting();
-        loadMovies();
+        loadTrendingMovies();
         loadTrendingShows();
     }
 
@@ -205,40 +205,6 @@ public class DiscoverFragment extends Fragment {
     }
 
     private void loadTrendingMovies() {
-        apiService.getTrendingMovies(Constants.TMDB_API_KEY)
-                .enqueue(new Callback<MovieResponse>() {
-                    @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
-                        if (response.isSuccessful() && response.body() != null) {
-                            List<Movie> movies = response.body().results;
-                            recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
-                });
-    }
-
-    private void loadTrendingShows() {
-        apiService.getTrendingShows(Constants.TMDB_API_KEY)
-                .enqueue(new Callback<MovieResponse>() {
-                    @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
-                        if (response.isSuccessful() && response.body() != null) {
-                            List<Movie> shows = response.body().results;
-                            recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
-                });
-    }
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
-    }
-
-    private void loadMovies() {
         Map<String, String> options = new HashMap<>();
         options.put("api_key", Constants.TMDB_API_KEY);
         options.put("sort_by", "popularity.desc");
@@ -249,10 +215,10 @@ public class DiscoverFragment extends Fragment {
             options.put("certification.lte", "PG-13");
         }
 
-        apiService.getDiscoverMovies(options)
+        apiService.getTrendingMovies(options)
                 .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<Movie> movies = response.body().results;
                             recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
@@ -260,11 +226,36 @@ public class DiscoverFragment extends Fragment {
                     }
 
                     @Override
-                    public void onFailure(Call<Movie> call, Throwable t) {
-                        Log.e(TAG, "Failed to load movies", t);
-                    }
+                    public void onFailure(Call<Movie> call, Throwable t) { }
                 });
     }
+
+    private void loadTrendingShows() {
+        Map<String, String> options = new HashMap<>();
+        options.put("api_key", Constants.TMDB_API_KEY);
+        options.put("sort_by", "popularity.desc");
+        options.put("include_adult", String.valueOf(includeAdult));
+
+        if (!includeAdult) {
+            options.put("certification_country", "US");
+            options.put("certification.lte", "PG-13");
+        }
+
+        apiService.getTrendingShows(options)
+                .enqueue(new Callback<Movie>() {
+                    @Override
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            List<Movie> shows = response.body().results;
+                            recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<Movie> call, Throwable t) { }
+                });
+    }
+
     private void loadMoviesByGenre(int genreId) {
         apiService.getMoviesByGenre(Constants.TMDB_API_KEY, genreId)
                 .enqueue(new Callback<MovieResponse>() {
@@ -275,32 +266,14 @@ public class DiscoverFragment extends Fragment {
                             recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
                         }
                     }
-
-    private void loadTrendingShows() {
-        apiService.getTrendingShows(Constants.TMDB_API_KEY, includeAdult)
-                .enqueue(new Callback<Movie>() {
-                    @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
-                        if (response.isSuccessful() && response.body() != null) {
-                            List<Movie> shows = response.body().results;
-                            if (!includeAdult) {
-                                shows = shows.stream().filter(show -> !show.isAdult()).collect(Collectors.toList());
-                            }
-                            recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(Call<Movie> call, Throwable t) {
-                        Log.e(TAG, "Failed to load trending shows", t);
-                    }
-                });
                     @Override
                     public void onFailure(Call<MovieResponse> call, Throwable t) { }
                 });
-    }
 
+
+    }
     private void loadShowsByGenre(int genreId) {
+
         apiService.getShowsByGenre(Constants.TMDB_API_KEY, genreId)
                 .enqueue(new Callback<MovieResponse>() {
                     @Override
@@ -316,3 +289,5 @@ public class DiscoverFragment extends Fragment {
                 });
     }
 }
+
+

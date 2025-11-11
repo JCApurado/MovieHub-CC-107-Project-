@@ -8,11 +8,12 @@ import retrofit2.http.Query;
 import retrofit2.http.QueryMap;
 
 public interface TmdbApi {
-    @GET("discover/movie")
-    Call<Movie> getDiscoverMovies(@QueryMap Map<String, String> options);
+
+    @GET("trending/movie/day")
+    Call<Movie> getTrendingMovies(@QueryMap Map<String, String> options);
 
     @GET("trending/tv/day")
-    Call<Movie> getTrendingShows(@Query("api_key") String apiKey, @Query("include_adult") boolean includeAdult);
+    Call<Movie> getTrendingShows(@QueryMap Map<String, String> options);
 
     @GET("movie/{movie_id}")
     Call<Movie> getMovieDetails(@Path("movie_id") int movieId, @Query("api_key") String apiKey);
@@ -27,8 +28,8 @@ public interface TmdbApi {
     Call<MovieResponse> getShowsByGenre(@Query("api_key") String apiKey, @Query("with_genres") int genreId);
 
     @GET("search/movie")
-    Call<MovieResponse> searchMovies(@Query("api_key") String apiKey, @Query("query") String query);
+    Call<MovieResponse> searchMovies(@Query("api_key") String apiKey, @Query("query") String query, @Query("include_adult") boolean includeAdult);
 
     @GET("search/tv")
-    Call<MovieResponse> searchShows(@Query("api_key") String apiKey, @Query("query") String query);
+    Call<MovieResponse> searchShows(@Query("api_key") String apiKey, @Query("query") String query, @Query("include_adult") boolean includeAdult);
 }
