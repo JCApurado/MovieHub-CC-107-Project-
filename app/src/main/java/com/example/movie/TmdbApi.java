@@ -9,10 +9,10 @@ import retrofit2.http.QueryMap;
 
 public interface TmdbApi {
 
-    @GET("trending/movie/day")
+    @GET("discover/movie")
     Call<Movie> getTrendingMovies(@QueryMap Map<String, String> options);
 
-    @GET("trending/tv/day")
+    @GET("discover/tv")
     Call<Movie> getTrendingShows(@QueryMap Map<String, String> options);
 
     @GET("movie/{movie_id}")

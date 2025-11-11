@@ -64,11 +64,16 @@ public class SearchActivity extends AppCompatActivity {
         SharedPreferences sp = this.getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         username = sp.getString("username", null);
 
-        searchMovies();
-        searchShows();
         loadAdultContentSetting();
 
         backArrow.setOnClickListener(v -> finish());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        searchMovies();
+        searchShows();
     }
 
     private void loadAdultContentSetting() {
