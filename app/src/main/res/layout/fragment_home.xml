@@ -7,12 +7,11 @@
     android:background="#141414"
     tools:context=".HomeFragment">
 
-
     <LinearLayout
-        android:padding="5dp"
         android:id="@+id/linearLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:padding="5dp">
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -39,11 +38,10 @@
         </LinearLayout>
 
         <SearchView
-            android:layout_marginStart="12dp"
+            android:id="@+id/search_view_home"
             android:layout_width="260dp"
             android:layout_height="40dp"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
+            android:layout_marginStart="12dp"
             android:background="@drawable/border"
             android:iconifiedByDefault="false"
             android:queryHint="Search" />
@@ -52,7 +50,7 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:paddingTop="50dp">
+        android:layout_below="@id/linearLayout">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -60,11 +58,9 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
                 android:text="Upcoming Movies and Shows"
                 android:textColor="@android:color/white"
                 android:textSize="18sp"
@@ -82,8 +78,6 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-
-
                     <ImageView
                         android:id="@+id/trailer_image"
                         android:layout_width="match_parent"
@@ -94,13 +88,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="(Trailer)"
-                        android:gravity="center"
+                        android:layout_alignStart="@+id/trailer_image"
                         android:layout_alignTop="@+id/trailer_image"
+                        android:layout_alignEnd="@+id/trailer_image"
                         android:layout_alignBottom="@+id/trailer_image"
-                        android:layout_alignLeft="@+id/trailer_image"
-                        android:layout_alignRight="@+id/trailer_image"
-                        android:textColor="@color/grey" />
+                        android:gravity="center"
+                        android:text="(Trailer)"
+                        android:textColor="@android:color/darker_gray" />
+
                     <RelativeLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -119,10 +114,10 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_alignStart="@id/poster"
-                            android:layout_alignEnd="@id/poster"
-                            android:layout_alignTop="@id/poster"
-                            android:layout_alignBottom="@id/poster"
+                            android:layout_alignStart="@+id/poster"
+                            android:layout_alignTop="@+id/poster"
+                            android:layout_alignEnd="@+id/poster"
+                            android:layout_alignBottom="@+id/poster"
                             android:gravity="center"
                             android:text="(Poster)"
                             android:textColor="@android:color/darker_gray" />
@@ -131,8 +126,8 @@
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_toEndOf="@id/poster"
                             android:layout_marginStart="16dp"
+                            android:layout_toEndOf="@+id/poster"
                             android:orientation="vertical">
 
                             <TextView
@@ -233,7 +228,7 @@
                 android:id="@+id/recycler_recent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingBottom="10dp"/>
+                android:paddingBottom="10dp" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -248,7 +243,7 @@
                 android:id="@+id/recycler_trending_movies"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingBottom="10dp"/>
+                android:paddingBottom="10dp" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -262,10 +257,10 @@
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recycler_trending_shows"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:paddingBottom="10dp" />
 
         </LinearLayout>
     </ScrollView>
-
 
 </RelativeLayout>

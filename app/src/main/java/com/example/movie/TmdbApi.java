@@ -20,4 +20,15 @@ public interface TmdbApi {
     @GET("tv/{tv_id}")
     Call<Movie> getTvDetails(@Path("tv_id") int tvId, @Query("api_key") String apiKey);
 
+    @GET("discover/movie")
+    Call<MovieResponse> getMoviesByGenre(@Query("api_key") String apiKey, @Query("with_genres") int genreId);
+
+    @GET("discover/tv")
+    Call<MovieResponse> getShowsByGenre(@Query("api_key") String apiKey, @Query("with_genres") int genreId);
+
+    @GET("search/movie")
+    Call<MovieResponse> searchMovies(@Query("api_key") String apiKey, @Query("query") String query);
+
+    @GET("search/tv")
+    Call<MovieResponse> searchShows(@Query("api_key") String apiKey, @Query("query") String query);
 }

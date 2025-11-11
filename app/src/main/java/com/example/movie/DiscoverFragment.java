@@ -36,6 +36,9 @@ public class DiscoverFragment extends Fragment {
 
         recyclerTrendingMovies = view.findViewById(R.id.trending_movie);
         recyclerTrendingShows = view.findViewById(R.id.trending_shows);
+        filterMoviesIcon = view.findViewById(R.id.filter_movies_icon);
+        filterShowsIcon = view.findViewById(R.id.filter_shows_icon);
+        searchView = view.findViewById(R.id.search_view);
 
         setupRecycler(recyclerTrendingMovies);
         setupRecycler(recyclerTrendingShows);
@@ -45,6 +48,24 @@ public class DiscoverFragment extends Fragment {
 
         SharedPreferences sharedPreferences = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         username = sharedPreferences.getString("username", null);
+
+        filterMoviesIcon.setOnClickListener(v -> showGenreDialog(true));
+        filterShowsIcon.setOnClickListener(v -> showGenreDialog(false));
+
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                Intent intent = new Intent(getContext(), SearchActivity.class);
+                intent.putExtra("query", query);
+                startActivity(intent);
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                return false;
+            }
+        });
 
         return view;
     }
@@ -92,8 +113,8 @@ public class DiscoverFragment extends Fragment {
         apiService.getDiscoverMovies(options)
                 .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
-                        if (response.isSuccessful()) {
+                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                        if (response.isSuccessful() && response.body() != null) {
                             List<Movie> movies = response.body().results;
                             recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
                         }
@@ -110,8 +131,8 @@ public class DiscoverFragment extends Fragment {
         apiService.getTrendingShows(Constants.TMDB_API_KEY, includeAdult)
                 .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
-                        if (response.isSuccessful()) {
+                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                        if (response.isSuccessful() && response.body() != null) {
                             List<Movie> shows = response.body().results;
                             if (!includeAdult) {
                                 shows = shows.stream().filter(show -> !show.isAdult()).collect(Collectors.toList());
