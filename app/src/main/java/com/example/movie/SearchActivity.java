@@ -1,5 +1,7 @@
 package com.example.movie;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
@@ -42,7 +44,6 @@ public class SearchActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_search);
 
-        myDb = new DatabaseHelper(this);
 
         recyclerViewMovies = findViewById(R.id.movies_recycler_view);
         recyclerViewShows = findViewById(R.id.shows_recycler_view);
@@ -58,6 +59,10 @@ public class SearchActivity extends AppCompatActivity {
         queryTextView.setText("Results for: " + query);
 
         apiService = RetrofitClient.getClient().create(TmdbApi.class);
+        myDb = new DatabaseHelper(this);
+
+        SharedPreferences sp = this.getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        username = sp.getString("username", null);
 
         searchMovies();
         searchShows();

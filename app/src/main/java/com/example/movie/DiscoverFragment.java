@@ -58,7 +58,10 @@ public class DiscoverFragment extends Fragment {
         setupRecycler(recyclerTrendingShows);
 
         apiService = RetrofitClient.getClient().create(TmdbApi.class);
+        myDb = new DatabaseHelper(getContext());
 
+        SharedPreferences sp = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        username = sp.getString("username", null);
 
         initializeGenres();
         loadTrendingMovies();

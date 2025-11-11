@@ -65,12 +65,22 @@ public class HomeFragment extends Fragment {
         setupRecycler(recyclerTrendingShows);
 
         apiService = RetrofitClient.getClient().create(TmdbApi.class);
+        myDb = new DatabaseHelper(getContext());
 
+        SharedPreferences sp = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        username = sp.getString("username", null);
+
+        return view;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
         loadAdultContentSetting();
         loadTrendingMovies();
         loadTrendingShows();
-        return view;
     }
+
     private void loadAdultContentSetting() {
         if (username != null) {
             try (Cursor cursor = myDb.getUserData(username)) {
