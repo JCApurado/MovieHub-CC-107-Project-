@@ -3,7 +3,14 @@ package com.example.movie;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -31,10 +38,15 @@ public class DiscoverFragment extends Fragment {
 
     private Map<String, Integer> movieGenres;
     private Map<String, Integer> tvShowGenres;
+    private static final String TAG = "DiscoverFragment";
+    private RecyclerView recyclerTrendingMovies, recyclerTrendingShows;
+    private TmdbApi apiService;
+    private boolean includeAdult = false;
+    private DatabaseHelper myDb;
+    private String username;
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_discover, container, false);
 
         recyclerTrendingMovies = view.findViewById(R.id.trending_movie);
@@ -51,6 +63,30 @@ public class DiscoverFragment extends Fragment {
         initializeGenres();
         loadTrendingMovies();
         loadTrendingShows();
+
+        filterMoviesIcon.setOnClickListener(v -> showGenreDialog(true));
+        filterShowsIcon.setOnClickListener(v -> showGenreDialog(false));
+
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                Intent intent = new Intent(getContext(), SearchActivity.class);
+                intent.putExtra("query", query);
+                startActivity(intent);
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                return false;
+            }
+        });
+
+        apiService = RetrofitClient.getClient().create(TmdbApi.class);
+        myDb = new DatabaseHelper(getContext());
+
+        SharedPreferences sharedPreferences = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        username = sharedPreferences.getString("username", null);
 
         filterMoviesIcon.setOnClickListener(v -> showGenreDialog(true));
         filterShowsIcon.setOnClickListener(v -> showGenreDialog(false));
@@ -137,6 +173,31 @@ public class DiscoverFragment extends Fragment {
     }
 
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadAdultContentSetting();
+        loadMovies();
+        loadTrendingShows();
+    }
+
+    private void loadAdultContentSetting() {
+        if (username != null) {
+            try (Cursor cursor = myDb.getUserData(username)) {
+                if (cursor.moveToFirst()) {
+                    int adultContentIndex = cursor.getColumnIndex(DatabaseHelper.COL_8);
+                    if (adultContentIndex != -1) {
+                        includeAdult = cursor.getInt(adultContentIndex) == 1;
+                        Log.d(TAG, "Adult content setting loaded: " + includeAdult);
+                    }
+                }
+            }
+        } else {
+            includeAdult = false;
+            Log.d(TAG, "Guest user, adult content disabled.");
+        }
+    }
+
     private void setupRecycler(RecyclerView recyclerView) {
         recyclerView.setLayoutManager(
                 new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false)
@@ -174,7 +235,36 @@ public class DiscoverFragment extends Fragment {
                     public void onFailure(Call<MovieResponse> call, Throwable t) { }
                 });
     }
+        recyclerView.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
+    }
 
+    private void loadMovies() {
+        Map<String, String> options = new HashMap<>();
+        options.put("api_key", Constants.TMDB_API_KEY);
+        options.put("sort_by", "popularity.desc");
+        options.put("include_adult", String.valueOf(includeAdult));
+
+        if (!includeAdult) {
+            options.put("certification_country", "US");
+            options.put("certification.lte", "PG-13");
+        }
+
+        apiService.getDiscoverMovies(options)
+                .enqueue(new Callback<Movie>() {
+                    @Override
+                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            List<Movie> movies = response.body().results;
+                            recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<Movie> call, Throwable t) {
+                        Log.e(TAG, "Failed to load movies", t);
+                    }
+                });
+    }
     private void loadMoviesByGenre(int genreId) {
         apiService.getMoviesByGenre(Constants.TMDB_API_KEY, genreId)
                 .enqueue(new Callback<MovieResponse>() {
@@ -186,6 +276,25 @@ public class DiscoverFragment extends Fragment {
                         }
                     }
 
+    private void loadTrendingShows() {
+        apiService.getTrendingShows(Constants.TMDB_API_KEY, includeAdult)
+                .enqueue(new Callback<Movie>() {
+                    @Override
+                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            List<Movie> shows = response.body().results;
+                            if (!includeAdult) {
+                                shows = shows.stream().filter(show -> !show.isAdult()).collect(Collectors.toList());
+                            }
+                            recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<Movie> call, Throwable t) {
+                        Log.e(TAG, "Failed to load trending shows", t);
+                    }
+                });
                     @Override
                     public void onFailure(Call<MovieResponse> call, Throwable t) { }
                 });
