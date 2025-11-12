@@ -1,81 +1,66 @@
 package com.example.movie;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.ImageView;
 import android.widget.TextView;
-
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-
 import com.bumptech.glide.Glide;
-
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
 public class movie_overview extends AppCompatActivity {
 
-    ImageView posterImage;
-    TextView titleText, overviewText, releaseDateText, ratingText;
+    private ImageView posterImage;
+    private TextView titleText, yearText, genreText, ratingText, overviewText;
+    private WebView trailerWebView;
 
-    TmdbApi api;
+    private final String API_KEY = "35befdce94ee3c9701aa0549fbfa5e83"; // Replace with your actual TMDB API key
 
+    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_movie_overview);
 
         posterImage = findViewById(R.id.poster_image);
-        titleText = findViewById(R.id.title);
-        overviewText = findViewById(R.id.overview);
-        releaseDateText = findViewById(R.id.release_date);
+        titleText = findViewById(R.id.title_text);
+        yearText = findViewById(R.id.year_text);
+        genreText = findViewById(R.id.genre_text);
         ratingText = findViewById(R.id.rating_text);
-
-
-
-        String posterPath = getIntent().getStringExtra("poster_path");
+        overviewText = findViewById(R.id.overview_text);
+        trailerWebView = findViewById(R.id.trailer_webview);
 
         int movieId = getIntent().getIntExtra("movie_id", -1);
+        String title = getIntent().getStringExtra("title");
+        String posterUrl = getIntent().getStringExtra("poster_path");
+        String year = getIntent().getStringExtra("year");
 
-        int tvId = getIntent().getIntExtra("tv_id", -1);
-
-        if (movieId != -1) {
-            fetchMovieDetails(movieId);
-        }
-
-        if (tvId != -1) {
-            fetchTVDetails(tvId);
-        }
-
-
-        String imageUrl = "https://image.tmdb.org/t/p/w500" + posterPath;
-
+        // Basic info display
+        titleText.setText(title);
+        yearText.setText(year);
 
         Glide.with(this)
-                .load(imageUrl)
-                .placeholder(R.drawable.placeholder) // Optional error placeholder
+                .load(posterUrl)
+                .placeholder(R.drawable.placeholder)
                 .into(posterImage);
+
+        fetchMovieDetails(movieId);
+        fetchTrailer(movieId);
     }
+
     private void fetchMovieDetails(int movieId) {
-        api = RetrofitClient.getClient().create(TmdbApi.class);
-
-        Call<Movie> call = api.getMovieDetails(movieId, Constants.TMDB_API_KEY);
-        call.enqueue(new Callback<Movie>() {
+        TmdbClient.getInstance().getApi().getMovieDetails(movieId, API_KEY).enqueue(new Callback<Movie>() {
             @Override
             public void onResponse(Call<Movie> call, Response<Movie> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     Movie movie = response.body();
-
-                    titleText.setText(movie.getNameOrTitle());
                     overviewText.setText(movie.getOverview());
-                    releaseDateText.setText("Release: " + movie.getReleaseDate());
-                    ratingText.setText(movie.getRating() + "/10");
-
-                    String imageUrl = "https://image.tmdb.org/t/p/w500" + movie.getPoster();
-                    Glide.with(movie_overview.this)
-                            .load(imageUrl)
-                            .into(posterImage);
+                    ratingText.setText(String.valueOf(movie.getRating()));
                 }
             }
 
@@ -85,33 +70,42 @@ public class movie_overview extends AppCompatActivity {
             }
         });
     }
-    private void fetchTVDetails(int tvId) {
-        api = RetrofitClient.getClient().create(TmdbApi.class);
 
-        Call<Movie> call = api.getTvDetails(tvId, Constants.TMDB_API_KEY);
-        call.enqueue(new Callback<Movie>() {
+    private void fetchTrailer(int movieId) {
+        TmdbClient.getInstance().getApi().getMovieVideos(movieId, API_KEY).enqueue(new Callback<VideoResponse>() {
             @Override
-            public void onResponse(Call<Movie> call, Response<Movie> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    Movie movie = response.body();
+            public void onResponse(Call<VideoResponse> call, Response<VideoResponse> response) {
+                if (response.isSuccessful() && response.body() != null &&
+                        response.body().getResults() != null &&
+                        !response.body().getResults().isEmpty()) {
 
-                    titleText.setText(movie.getNameOrTitle());
-                    overviewText.setText(movie.getOverview());
-                    releaseDateText.setText("Release: " + movie.getReleaseDate());
-                    ratingText.setText(movie.getRating() + "/10");
-
-                    String imageUrl = "https://image.tmdb.org/t/p/w500" + movie.getPoster();
-                    Glide.with(movie_overview.this)
-                            .load(imageUrl)
-                            .into(posterImage);
+                    String youtubeKey = response.body().getResults().get(0).getKey();
+                    loadTrailer(youtubeKey);
+                } else {
+                    loadTrailer(null);
                 }
             }
 
             @Override
-            public void onFailure(Call<Movie> call, Throwable t) {
-                overviewText.setText("Failed to load movie details.");
+            public void onFailure(Call<VideoResponse> call, Throwable t) {
+                loadTrailer(null);
             }
         });
+    }
+
+    private void loadTrailer(String youtubeKey) {
+        WebSettings webSettings = trailerWebView.getSettings();
+        webSettings.setJavaScriptEnabled(true);
+        trailerWebView.setWebViewClient(new WebViewClient());
+
+        if (youtubeKey != null) {
+            String videoUrl = "https://www.youtube.com/embed/" + youtubeKey + "?autoplay=1&vq=hd720";
+            trailerWebView.loadUrl(videoUrl);
+        } else {
+            trailerWebView.loadData(
+                    "<html><body style='color:white; background-color:black; text-align:center;'>" +
+                            "<h3>No trailer available</h3></body></html>", "text/html", "UTF-8"
+            );
+        }
     }
 }
-

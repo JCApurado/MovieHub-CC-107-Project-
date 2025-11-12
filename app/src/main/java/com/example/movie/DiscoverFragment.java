@@ -4,7 +4,6 @@ import android.os.Bundle;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,7 +30,7 @@ public class DiscoverFragment extends Fragment {
         setupRecycler(recyclerTrendingMovies);
         setupRecycler(recyclerTrendingShows);
 
-        apiService = RetrofitClient.getClient().create(TmdbApi.class);
+        apiService = TmdbClient.getInstance().getApi();
 
         loadTrendingMovies();
         loadTrendingShows();
@@ -47,33 +46,37 @@ public class DiscoverFragment extends Fragment {
 
     private void loadTrendingMovies() {
         apiService.getTrendingMovies(Constants.TMDB_API_KEY)
-                .enqueue(new Callback<Movie>() {
+                .enqueue(new Callback<MovieResponse>() {
                     @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
-                        if (response.isSuccessful()) {
-                            List<Movie> movies = response.body().results;
+                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            List<Movie> movies = response.body().getResults();
                             recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<Movie> call, Throwable t) { }
+                    public void onFailure(Call<MovieResponse> call, Throwable t) {
+                        t.printStackTrace();
+                    }
                 });
     }
 
     private void loadTrendingShows() {
         apiService.getTrendingShows(Constants.TMDB_API_KEY)
-                .enqueue(new Callback<Movie>() {
+                .enqueue(new Callback<MovieResponse>() {
                     @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
-                        if (response.isSuccessful()) {
-                            List<Movie> shows = response.body().results;
+                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            List<Movie> shows = response.body().getResults();
                             recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<Movie> call, Throwable t) { }
+                    public void onFailure(Call<MovieResponse> call, Throwable t) {
+                        t.printStackTrace();
+                    }
                 });
     }
 }

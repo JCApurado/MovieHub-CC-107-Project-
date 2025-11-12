@@ -12,7 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
-
 import java.util.List;
 
 public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> {
@@ -27,8 +26,8 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> 
 
     @NonNull
     @Override
-    public MovieAdapter.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(context).inflate(R.layout.poster_item, parent, false);
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View view = LayoutInflater.from(context).inflate(R.layout.item_movie, parent, false);
         return new ViewHolder(view);
     }
 
@@ -36,26 +35,23 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> 
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Movie movie = movieList.get(position);
 
-        // Load poster image with Glide
+        // Load TMDB image with proper base URL
         Glide.with(context)
-                .load(movie.getPoster())     // Full TMDB image URL
-                .placeholder(R.drawable.placeholder)  // Optional placeholder
+                .load("https://image.tmdb.org/t/p/w500" + movie.getPoster())
+                .placeholder(R.drawable.placeholder)
                 .into(holder.imageView);
 
-        // If your poster_item layout has a title text, enable below:
-        // holder.textTitle.setText(movie.getNameOrTitle());
+        holder.textTitle.setText(movie.getNameOrTitle());
+        holder.textRating.setText(String.valueOf(movie.getRating()));
 
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, movie_overview.class);
             intent.putExtra("movie_id", movie.getId());
-            intent.putExtra("poster_path", movie.getPoster());
+            intent.putExtra("poster_path", "https://image.tmdb.org/t/p/w500" + movie.getPoster());
             intent.putExtra("title", movie.getNameOrTitle());
             intent.putExtra("year", movie.getReleaseDate());
-            intent.putExtra("tv_id", movie.getId());
-            intent.putExtra("poster_path", movie.getPoster());
             context.startActivity(intent);
         });
-
     }
 
     @Override
@@ -65,12 +61,13 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> 
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         ImageView imageView;
-        // TextView textTitle; // Uncomment if you show title
+        TextView textTitle, textRating;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             imageView = itemView.findViewById(R.id.posterImage);
-            // textTitle = itemView.findViewById(R.id.posterTitle);
+            textTitle = itemView.findViewById(R.id.titleText);
+            textRating = itemView.findViewById(R.id.ratingText);
         }
     }
 }
