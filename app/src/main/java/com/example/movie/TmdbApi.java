@@ -7,23 +7,28 @@ import retrofit2.http.Query;
 
 public interface TmdbApi {
 
-    // Get trending movies of the day
+    // Trending
     @GET("trending/movie/day")
     Call<MovieResponse> getTrendingMovies(@Query("api_key") String apiKey);
 
-    // Get trending TV shows of the day
     @GET("trending/tv/day")
     Call<MovieResponse> getTrendingShows(@Query("api_key") String apiKey);
 
-    // Get detailed info about a specific movie
+    // Movie / TV details
     @GET("movie/{movie_id}")
     Call<Movie> getMovieDetails(@Path("movie_id") int movieId, @Query("api_key") String apiKey);
 
-    // Get detailed info about a specific TV show
     @GET("tv/{tv_id}")
     Call<Movie> getTvDetails(@Path("tv_id") int tvId, @Query("api_key") String apiKey);
 
-    // 🔹 NEW: Get movie videos (trailers)
+    // Videos (trailers)
     @GET("movie/{movie_id}/videos")
     Call<VideoResponse> getMovieVideos(@Path("movie_id") int movieId, @Query("api_key") String apiKey);
+
+    // --- NEW: Upcoming movies and on-the-air TV (used by HomeFragment)
+    @GET("movie/upcoming")
+    Call<MovieResponse> getUpcomingMovies(@Query("api_key") String apiKey);
+
+    @GET("tv/on_the_air")
+    Call<MovieResponse> getOnTheAirShows(@Query("api_key") String apiKey);
 }
