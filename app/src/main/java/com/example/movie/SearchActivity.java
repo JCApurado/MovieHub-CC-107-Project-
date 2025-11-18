@@ -94,10 +94,19 @@ public class SearchActivity extends AppCompatActivity {
     }
 
     private void searchMovies() {
-        apiService.searchMovies(Constants.TMDB_API_KEY, query, includeAdult)
-                .enqueue(new Callback<MovieResponse>() {
+        Map<String, String> options = new HashMap<>();
+        options.put("api_key", Constants.TMDB_API_KEY);
+        options.put("include_adult", String.valueOf(includeAdult));
+
+        if (!includeAdult) {
+            options.put("certification_country", "US");
+            options.put("certification.lte", "PG-13");
+        }
+
+        apiService.searchMovies(options, query)
+                .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null && response.body().results != null && !response.body().results.isEmpty()) {
                             List<Movie> movies = response.body().results;
                             recyclerViewMovies.setAdapter(new MovieAdapter(SearchActivity.this, movies));
@@ -110,7 +119,7 @@ public class SearchActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) {
+                    public void onFailure(Call<Movie> call, Throwable t) {
                         recyclerViewMovies.setVisibility(View.GONE);
                         noMoviesTextView.setVisibility(View.VISIBLE);
                         loadTrendingMovies();
@@ -119,10 +128,19 @@ public class SearchActivity extends AppCompatActivity {
     }
 
     private void searchShows() {
-        apiService.searchShows(Constants.TMDB_API_KEY, query, includeAdult)
-                .enqueue(new Callback<MovieResponse>() {
+        Map<String, String> options = new HashMap<>();
+        options.put("api_key", Constants.TMDB_API_KEY);
+        options.put("include_adult", String.valueOf(includeAdult));
+
+        if (!includeAdult) {
+            options.put("certification_country", "US");
+            options.put("certification.lte", "PG-13");
+        }
+
+        apiService.searchShows(options, query)
+                .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null && response.body().results != null && !response.body().results.isEmpty()) {
                             List<Movie> shows = response.body().results;
                             recyclerViewShows.setAdapter(new MovieAdapter(SearchActivity.this, shows));
@@ -135,7 +153,7 @@ public class SearchActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) {
+                    public void onFailure(Call<Movie> call, Throwable t) {
                         recyclerViewShows.setVisibility(View.GONE);
                         noShowsTextView.setVisibility(View.VISIBLE);
                         loadTrendingShows();

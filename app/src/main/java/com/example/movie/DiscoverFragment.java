@@ -261,16 +261,16 @@ public class DiscoverFragment extends Fragment {
 
     private void loadMoviesByGenre(int genreId) {
         apiService.getMoviesByGenre(Constants.TMDB_API_KEY, genreId)
-                .enqueue(new Callback<MovieResponse>() {
+                .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<Movie> movies = response.body().results;
                             recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
                         }
                     }
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
+                    public void onFailure(Call<Movie> call, Throwable t) { }
                 });
 
 
@@ -278,9 +278,9 @@ public class DiscoverFragment extends Fragment {
     private void loadShowsByGenre(int genreId) {
 
         apiService.getShowsByGenre(Constants.TMDB_API_KEY, genreId)
-                .enqueue(new Callback<MovieResponse>() {
+                .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<Movie> shows = response.body().results;
                             recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
@@ -288,7 +288,7 @@ public class DiscoverFragment extends Fragment {
                     }
 
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
+                    public void onFailure(Call<Movie> call, Throwable t) { }
                 });
     }
 }

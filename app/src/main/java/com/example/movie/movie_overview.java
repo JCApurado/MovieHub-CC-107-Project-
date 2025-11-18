@@ -6,6 +6,8 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 
@@ -20,6 +22,9 @@ public class movie_overview extends AppCompatActivity {
 
     TmdbApi api;
 
+    RecyclerView actorList;
+
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -31,6 +36,8 @@ public class movie_overview extends AppCompatActivity {
         overviewText = findViewById(R.id.overview);
         releaseDateText = findViewById(R.id.release_date);
         ratingText = findViewById(R.id.rating_text);
+        actorList = findViewById(R.id.actor_list);
+
 
 
 
@@ -42,10 +49,12 @@ public class movie_overview extends AppCompatActivity {
 
         if (movieId != -1) {
             fetchMovieDetails(movieId);
+            fetchMovieCredits(tvId);
         }
 
         if (tvId != -1) {
             fetchTVDetails(tvId);
+            fetchTVCredits(tvId);
         }
 
 
@@ -56,9 +65,15 @@ public class movie_overview extends AppCompatActivity {
                 .load(imageUrl)
                 .placeholder(R.drawable.placeholder) // Optional error placeholder
                 .into(posterImage);
+
+
+        actorList.setLayoutManager(
+                new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        );
     }
     private void fetchMovieDetails(int movieId) {
         api = RetrofitClient.getClient().create(TmdbApi.class);
+
 
         Call<Movie> call = api.getMovieDetails(movieId, Constants.TMDB_API_KEY);
         call.enqueue(new Callback<Movie>() {
@@ -76,6 +91,7 @@ public class movie_overview extends AppCompatActivity {
                     Glide.with(movie_overview.this)
                             .load(imageUrl)
                             .into(posterImage);
+
                 }
             }
 
@@ -104,6 +120,8 @@ public class movie_overview extends AppCompatActivity {
                     Glide.with(movie_overview.this)
                             .load(imageUrl)
                             .into(posterImage);
+
+
                 }
             }
 
@@ -115,5 +133,44 @@ public class movie_overview extends AppCompatActivity {
         ImageView backArrow = findViewById(R.id.back_arrow);
         backArrow.setOnClickListener(v -> finish());
     }
+
+    private void fetchMovieCredits(int movieId) {
+        Call<Cast> call = api.getMovieCredits(movieId, Constants.TMDB_API_KEY);
+        call.enqueue(new Callback<Cast>() {
+            @Override
+            public void onResponse(Call<Cast> call, Response<Cast> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ActorAdapter adapter = new ActorAdapter(
+                            movie_overview.this,
+                            response.body().getCast()
+                    );
+                    actorList.setAdapter(adapter);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Cast> call, Throwable t) { }
+        });
+    }
+
+    private void fetchTVCredits(int tvId) {
+        Call<Cast> call = api.getTvCredits(tvId, Constants.TMDB_API_KEY);
+        call.enqueue(new Callback<Cast>() {
+            @Override
+            public void onResponse(Call<Cast> call, Response<Cast> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    ActorAdapter adapter = new ActorAdapter(
+                            movie_overview.this,
+                            response.body().getCast()
+                    );
+                    actorList.setAdapter(adapter);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<Cast> call, Throwable t) { }
+        });
+    }
+
 }
 

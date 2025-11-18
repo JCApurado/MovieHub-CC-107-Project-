@@ -22,14 +22,28 @@ public interface TmdbApi {
     Call<Movie> getTvDetails(@Path("tv_id") int tvId, @Query("api_key") String apiKey);
 
     @GET("discover/movie")
-    Call<MovieResponse> getMoviesByGenre(@Query("api_key") String apiKey, @Query("with_genres") int genreId);
+    Call<Movie> getMoviesByGenre(@Query("api_key") String apiKey, @Query("with_genres") int genreId);
 
     @GET("discover/tv")
-    Call<MovieResponse> getShowsByGenre(@Query("api_key") String apiKey, @Query("with_genres") int genreId);
+    Call<Movie> getShowsByGenre(@Query("api_key") String apiKey, @Query("with_genres") int genreId);
 
     @GET("search/movie")
-    Call<MovieResponse> searchMovies(@Query("api_key") String apiKey, @Query("query") String query, @Query("include_adult") boolean includeAdult);
+    Call<Movie> searchMovies(@QueryMap Map<String, String> options, @Query("query") String query);
 
     @GET("search/tv")
-    Call<MovieResponse> searchShows(@Query("api_key") String apiKey, @Query("query") String query, @Query("include_adult") boolean includeAdult);
+    Call<Movie> searchShows(@QueryMap Map<String, String> options, @Query("query") String query);
+
+    @GET("movie/{movie_id}/credits")
+    Call<Cast> getMovieCredits(
+            @Path("movie_id") int movieId,
+            @Query("api_key") String apiKey
+    );
+
+    @GET("tv/{tv_id}/credits")
+    Call<Cast> getTvCredits(
+            @Path("tv_id") int tvId,
+            @Query("api_key") String apiKey
+    );
+
+
 }
