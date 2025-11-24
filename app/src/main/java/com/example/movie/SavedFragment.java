@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.os.Bundle;
+import android.util.Log;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -19,8 +20,10 @@ public class SavedFragment extends Fragment {
     RecyclerView recyclerWillWatchMovies, recyclerWillWatchShows;
     SearchView searchView;
 
-    DatabaseHelper db;
-    String username;
+    private DatabaseHelper db;
+    private String username;
+    private boolean includeAdult = false;
+    private static final String TAG = "SavedFragment";
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
@@ -52,11 +55,21 @@ public class SavedFragment extends Fragment {
         db = new DatabaseHelper(getContext());
 
         SharedPreferences sharedPreferences = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
-        username = sharedPreferences.getString("username", null);
+        username = sharedPreferences.getString("username", "guest");
 
-        // Initial load
-        loadWillWatchMovies();
-        loadWillWatchShows();
+        boolean isGuest = username.equals("guest");
+
+        if (isGuest) {
+            // Optional: show message or hide RecyclerViews
+            recyclerWillWatchMovies.setVisibility(View.GONE);
+            recyclerWillWatchShows.setVisibility(View.GONE);
+            Log.d(TAG, "Guest user — no saved items to show");
+        } else {
+            // Make sure RecyclerViews are visible
+            recyclerWillWatchMovies.setVisibility(View.VISIBLE);
+            recyclerWillWatchShows.setVisibility(View.VISIBLE);
+        }
+
 
         return view;
     }
@@ -64,10 +77,26 @@ public class SavedFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // Refresh data when returning to fragment
+        loadAdultContentSetting();
         loadWillWatchMovies();
         loadWillWatchShows();
     }
+
+    private void loadAdultContentSetting() {
+        if (!username.equals("guest")) {
+            try (Cursor cursor = db.getUserData(username)) {
+                if (cursor.moveToFirst()) {
+                    int adultIndex = cursor.getColumnIndex(DatabaseHelper.COL_ADULT_CONTENT);
+                    includeAdult = adultIndex != -1 && cursor.getInt(adultIndex) == 1;
+                    Log.d(TAG, "Adult content preference loaded: " + includeAdult);
+                }
+            }
+        } else {
+            includeAdult = false;
+            Log.d(TAG, "Guest user — adult content disabled");
+        }
+    }
+
 
     private void setupRecycler(RecyclerView recyclerView) {
         recyclerView.setLayoutManager(
@@ -85,8 +114,13 @@ public class SavedFragment extends Fragment {
                 String type = cursor.getString(cursor.getColumnIndexOrThrow("type"));
                 if (!type.equals("movie")) continue;
 
+                int movieId = cursor.getInt(cursor.getColumnIndexOrThrow("movie_id"));
+
+                // Skip adult movies if user disallows adult content
+                if (!includeAdult && db.isAdultMovie(movieId)) continue;
+
                 Movie movie = new Movie();
-                movie.id = cursor.getInt(cursor.getColumnIndexOrThrow("movie_id"));
+                movie.id = movieId;
                 movie.title = cursor.getString(cursor.getColumnIndexOrThrow("title"));
                 movie.poster_path = cursor.getString(cursor.getColumnIndexOrThrow("poster_path"));
 
@@ -110,8 +144,13 @@ public class SavedFragment extends Fragment {
                 String type = cursor.getString(cursor.getColumnIndexOrThrow("type"));
                 if (!type.equals("tv")) continue;
 
+                int tvId = cursor.getInt(cursor.getColumnIndexOrThrow("tv_id"));
+
+                // Skip adult shows if user disallows adult content
+                if (!includeAdult && db.isAdultTv(tvId)) continue;
+
                 TvShow tvShow = new TvShow();
-                tvShow.id = cursor.getInt(cursor.getColumnIndexOrThrow("tv_id"));
+                tvShow.id = tvId;
                 tvShow.name = cursor.getString(cursor.getColumnIndexOrThrow("title"));
                 tvShow.poster_path = cursor.getString(cursor.getColumnIndexOrThrow("poster_path"));
 

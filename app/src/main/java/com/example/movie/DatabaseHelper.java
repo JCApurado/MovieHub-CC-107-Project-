@@ -30,6 +30,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     public static final String COL_POSTER_PATH = "poster_path";
     public static final String COL_TYPE = "type"; // "movie" or "tv"
     public static final String COL_USER = "username"; // To support multiple users later
+    public static final String COL_ADULT = "adult"; // NEW COLUMN
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -41,15 +42,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("CREATE TABLE " + TABLE_USERS + " (ID INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "USERNAME TEXT UNIQUE, PASSWORD TEXT, NAME TEXT, BIRTHDAY TEXT, EMAIL TEXT, PHONE TEXT, ADULT_CONTENT INTEGER DEFAULT 0)");
 
-        // Create will_watch table
+        // Create will_watch table with adult column
         db.execSQL("CREATE TABLE " + TABLE_WILL_WATCH + " (" +
                 "ID INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 "movie_id INTEGER, " +
                 "tv_id INTEGER, " +
                 "title TEXT, " +
                 "poster_path TEXT, " +
-                "type TEXT, " +  // movie or tv
-                "username TEXT)");
+                "type TEXT, " +
+                "username TEXT," +
+                "adult INTEGER DEFAULT 0)"); // 0 = false, 1 = true
     }
 
     @Override
@@ -60,7 +62,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     }
 
     // === Save to Will Watch ===
-    public boolean addToWillWatch(String username, int movieId, int tvId, String title, String posterPath, String type) {
+    public boolean addToWillWatch(String username, int movieId, int tvId, String title, String posterPath, String type, boolean isAdult) {
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(COL_MOVIE_ID, movieId > 0 ? movieId : null);
@@ -69,9 +71,33 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_POSTER_PATH, posterPath);
         values.put(COL_TYPE, type);
         values.put(COL_USER, username);
+        values.put(COL_ADULT, isAdult ? 1 : 0);
 
         long result = db.insert(TABLE_WILL_WATCH, null, values);
         return result != -1;
+    }
+
+    public boolean isAdultMovie(int movieId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT adult FROM " + TABLE_WILL_WATCH + " WHERE movie_id = ?", new String[]{String.valueOf(movieId)});
+        boolean isAdult = false;
+        if (cursor.moveToFirst()) {
+            isAdult = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ADULT)) == 1;
+        }
+        cursor.close();
+        return isAdult;
+    }
+
+    // Check if a saved TV show is adult
+    public boolean isAdultTv(int tvId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.rawQuery("SELECT adult FROM " + TABLE_WILL_WATCH + " WHERE tv_id = ?", new String[]{String.valueOf(tvId)});
+        boolean isAdult = false;
+        if (cursor.moveToFirst()) {
+            isAdult = cursor.getInt(cursor.getColumnIndexOrThrow(COL_ADULT)) == 1;
+        }
+        cursor.close();
+        return isAdult;
     }
 
     // Check if already saved

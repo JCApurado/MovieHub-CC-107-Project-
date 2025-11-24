@@ -33,6 +33,9 @@ public class movie_overview extends AppCompatActivity {
     RecyclerView actorList;
     TmdbApi api;
 
+    private Movie currentMovie = null;
+    private TvShow currentTvShow = null;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,54 +79,72 @@ public class movie_overview extends AppCompatActivity {
 
         actorList.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
 
-        fetchMovieDetails(movieId);
-        fetchMovieCredits(movieId);
-        fetchMovieTrailer(movieId);
-        fetchTVDetails(tvId);
-        fetchTVCredits(tvId);
-        fetchTVTrailer(tvId);
+        if (movieId != -1) {
+            fetchMovieDetails(movieId);
+            fetchMovieCredits(movieId);
+            fetchMovieTrailer(movieId);
+        } else if (tvId != -1) {
+            fetchTVDetails(tvId);
+            fetchTVCredits(tvId);
+            fetchTVTrailer(tvId);
+        }
 
 
 
         DatabaseHelper db = new DatabaseHelper(this);
         SharedPreferences prefs = getSharedPreferences("user_prefs", MODE_PRIVATE);
-        String username = prefs.getString("username", "guest");; // Or get from logged-in user session
+        String username = prefs.getString("username", "guest");
+        boolean isGuest = username.equals("guest");
+
+        if (isGuest) {
+            btnWillWatch.setOnClickListener(v -> {
+                Toast.makeText(this, "Please login to save movie", Toast.LENGTH_SHORT).show();
+            });
+        }
 
         // Initial button state
-        updateWillWatchButton(btnWillWatch, db, username, movieId, tvId);
+        if (!isGuest) {
+            updateWillWatchButton(btnWillWatch, db, username, movieId, tvId);
 
-        btnWillWatch.setOnClickListener(v -> {
-            String title = titleText.getText().toString();
-            String type;
+            btnWillWatch.setOnClickListener(v -> {
+                String title = titleText.getText().toString();
+                String type;
+                boolean isAdult = false; // default
 
-            if (movieId > 0) type = "movie";
-            else if (tvId > 0) type = "tv";
-            else type = "unknown";
-
-            // If already saved → REMOVE IT
-            if (db.isAlreadySaved(username, movieId, tvId)) {
-                boolean removed = db.removeFromWillWatch(username, movieId, tvId);
-
-                if (removed) {
-                    Toast.makeText(this, "Removed from Will Watch", Toast.LENGTH_SHORT).show();
-                    btnWillWatch.setText("WILL WATCH"); // change text back
+                // Determine type
+                if (movieId > 0) {
+                    type = "movie";
+                    isAdult = currentMovie != null && currentMovie.isAdult(); // from TMDB response
+                } else if (tvId > 0) {
+                    type = "tv";
+                    isAdult = currentTvShow != null && currentTvShow.isAdult(); // from TMDB response
                 } else {
-                    Toast.makeText(this, "Failed to remove", Toast.LENGTH_SHORT).show();
+                    type = "unknown";
                 }
 
-                return;
-            }
+                // If already saved → REMOVE IT
+                if (db.isAlreadySaved(username, movieId, tvId)) {
+                    boolean removed = db.removeFromWillWatch(username, movieId, tvId);
+                    if (removed) {
+                        Toast.makeText(this, "Removed from Will Watch", Toast.LENGTH_SHORT).show();
+                        btnWillWatch.setText("WILL WATCH");
+                    } else {
+                        Toast.makeText(this, "Failed to remove", Toast.LENGTH_SHORT).show();
+                    }
+                    return;
+                }
 
-            // If NOT saved → ADD IT
-            boolean added = db.addToWillWatch(username, movieId, tvId, title, posterPath, type);
+                // If NOT saved → ADD IT
+                boolean added = db.addToWillWatch(username, movieId, tvId, title, posterPath, type, isAdult);
+                if (added) {
+                    Toast.makeText(this, "Added to Will Watch!", Toast.LENGTH_SHORT).show();
+                    btnWillWatch.setText("WON'T WATCH");
+                } else {
+                    Toast.makeText(this, "Failed to save", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
 
-            if (added) {
-                Toast.makeText(this, "Added to Will Watch!", Toast.LENGTH_SHORT).show();
-                btnWillWatch.setText("WON'T WATCH"); // change text
-            } else {
-                Toast.makeText(this, "Failed to save", Toast.LENGTH_SHORT).show();
-            }
-        });
 
 
 
@@ -165,6 +186,7 @@ public class movie_overview extends AppCompatActivity {
                     overviewText.setText(movie.getOverview());
                     releaseDateText.setText("Release: " + movie.getReleaseDate());
                     ratingText.setText(String.format("%.1f/10", movie.getRating()));
+                    currentMovie = movie;
 
                     String url = "https://image.tmdb.org/t/p/w780" + movie.getPoster();
                     Glide.with(movie_overview.this).load(url).into(posterImage);
@@ -190,6 +212,7 @@ public class movie_overview extends AppCompatActivity {
                     overviewText.setText(tvShow.getOverview());
                     releaseDateText.setText("Release: " + tvShow.getReleaseDate());
                     ratingText.setText(String.format("%.1f/10", tvShow.getRating()));
+                    currentTvShow = tvShow;
 
                     String url = "https://image.tmdb.org/t/p/w780" + tvShow.getPoster();
                     Glide.with(movie_overview.this).load(url).into(posterImage);
@@ -262,7 +285,9 @@ public class movie_overview extends AppCompatActivity {
 
         if (response.isSuccessful() && response.body() != null && response.body().getResults() != null) {
             for (Video.VideoResult v : response.body().getResults()) {
-                if ("YouTube".equalsIgnoreCase(v.getSite()) && v.getKey() != null && !v.getKey().isEmpty()) {
+                if ("YouTube".equalsIgnoreCase(v.getSite())
+                        && "Trailer".equalsIgnoreCase(v.getType()) // filter for trailer
+                        && v.getKey() != null && !v.getKey().isEmpty()) {
                     videoId = v.getKey();
                     Log.d("TRAILER", "Found trailer → " + v.getName() + " (" + videoId + ")");
                     break;
@@ -273,12 +298,14 @@ public class movie_overview extends AppCompatActivity {
         if (videoId != null) {
             playYouTubeTrailer(videoId);
         } else {
-            loadPlaceholder(); // clean black screen when no trailer
+            loadPlaceholder();
         }
     }
 
-    // BEST METHOD 2025 — CLEAN, FAST, ALWAYS WORKS
     private void playYouTubeTrailer(String videoId) {
+        if (videoId == null || videoId.isEmpty()) return;
+
+        // Remove &color=white and use minimal params
         String url = "https://www.youtube.com/embed/" + videoId +
                 "?autoplay=1" +
                 "&playsinline=1" +
@@ -286,7 +313,6 @@ public class movie_overview extends AppCompatActivity {
                 "&modestbranding=1" +
                 "&iv_load_policy=3" +
                 "&fs=1" +
-                "&color=white" +
                 "&controls=1";
 
         webViewTrailer.loadUrl(url);
