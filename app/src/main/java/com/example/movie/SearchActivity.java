@@ -80,7 +80,7 @@ public class SearchActivity extends AppCompatActivity {
         if (username != null) {
             try (Cursor cursor = myDb.getUserData(username)) {
                 if (cursor.moveToFirst()) {
-                    int adultContentIndex = cursor.getColumnIndex(DatabaseHelper.COL_8);
+                    int adultContentIndex = cursor.getColumnIndex(DatabaseHelper.COL_ADULT_CONTENT);
                     if (adultContentIndex != -1) {
                         includeAdult = cursor.getInt(adultContentIndex) == 1;
                         Log.d(TAG, "Adult content setting loaded: " + includeAdult);
@@ -138,12 +138,12 @@ public class SearchActivity extends AppCompatActivity {
         }
 
         apiService.searchShows(options, query)
-                .enqueue(new Callback<Movie>() {
+                .enqueue(new Callback<TvShow>() {
                     @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
+                    public void onResponse(Call<TvShow> call, Response<TvShow> response) {
                         if (response.isSuccessful() && response.body() != null && response.body().results != null && !response.body().results.isEmpty()) {
-                            List<Movie> shows = response.body().results;
-                            recyclerViewShows.setAdapter(new MovieAdapter(SearchActivity.this, shows));
+                            List<TvShow> shows = response.body().results;
+                            recyclerViewShows.setAdapter(new TvShowAdapter(SearchActivity.this, shows));
                             noShowsTextView.setVisibility(View.GONE);
                         } else {
                             recyclerViewShows.setVisibility(View.GONE);
@@ -153,7 +153,7 @@ public class SearchActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onFailure(Call<Movie> call, Throwable t) {
+                    public void onFailure(Call<TvShow> call, Throwable t) {
                         recyclerViewShows.setVisibility(View.GONE);
                         noShowsTextView.setVisibility(View.VISIBLE);
                         loadTrendingShows();
@@ -200,18 +200,18 @@ public class SearchActivity extends AppCompatActivity {
         }
 
         apiService.getTrendingShows(options)
-                .enqueue(new Callback<Movie>() {
+                .enqueue(new Callback<TvShow>() {
                     @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
+                    public void onResponse(Call<TvShow> call, Response<TvShow> response) {
                         if (response.isSuccessful()) {
-                            List<Movie> shows = response.body().results;
-                            recyclerViewShows.setAdapter(new MovieAdapter(SearchActivity.this, shows));
+                            List<TvShow> shows = response.body().results;
+                            recyclerViewShows.setAdapter(new TvShowAdapter(SearchActivity.this, shows));
                             recyclerViewShows.setVisibility(View.VISIBLE);
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<Movie> call, Throwable t) { }
+                    public void onFailure(Call<TvShow> call, Throwable t) { }
                 });
     }
 }

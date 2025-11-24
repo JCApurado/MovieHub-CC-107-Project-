@@ -66,7 +66,7 @@ public class ProfileFragment extends Fragment {
             Log.d(TAG, "Switch toggled by user. isChecked: " + isChecked);
             if (username != null) {
                 ContentValues contentValues = new ContentValues();
-                contentValues.put(DatabaseHelper.COL_8, isChecked ? 1 : 0);
+                contentValues.put(DatabaseHelper.COL_ADULT_CONTENT, isChecked ? 1 : 0);
                 myDb.updateUser(username, contentValues);
                 Log.d(TAG, "Adult content setting instantly saved: " + isChecked);
             }
@@ -82,10 +82,10 @@ public class ProfileFragment extends Fragment {
     private void loadUserData(String username) {
         try (Cursor cursor = myDb.getUserData(username)) {
             if (cursor.moveToFirst()) {
-                String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_4));
-                String birthday = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_5));
-                String email = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_6));
-                String phone = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_7));
+                String name = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_NAME));
+                String birthday = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_BIRTHDAY));
+                String email = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_EMAIL));
+                String phone = cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_PHONE));
 
                 textViewName.setText(name);
                 textViewBirthday.setText(birthday);
@@ -98,7 +98,7 @@ public class ProfileFragment extends Fragment {
                     setSwitchState(false, false);
                     Log.d(TAG, "User is under 18, adult content disabled.");
                 } else {
-                    int adultContentIndex = cursor.getColumnIndex(DatabaseHelper.COL_8);
+                    int adultContentIndex = cursor.getColumnIndex(DatabaseHelper.COL_ADULT_CONTENT);
                     if (adultContentIndex != -1) {
                         boolean includeAdult = cursor.getInt(adultContentIndex) == 1;
                         setSwitchState(includeAdult, true);
@@ -170,11 +170,11 @@ public class ProfileFragment extends Fragment {
     private void saveChanges(String username) {
         if (username != null) {
             ContentValues contentValues = new ContentValues();
-            contentValues.put(DatabaseHelper.COL_4, textViewName.getText().toString());
-            contentValues.put(DatabaseHelper.COL_5, textViewBirthday.getText().toString());
-            contentValues.put(DatabaseHelper.COL_6, textViewEmail.getText().toString());
-            contentValues.put(DatabaseHelper.COL_7, textViewPhone.getText().toString());
-            contentValues.put(DatabaseHelper.COL_8, switchAdultContent.isChecked() ? 1 : 0);
+            contentValues.put(DatabaseHelper.COL_NAME, textViewName.getText().toString());
+            contentValues.put(DatabaseHelper.COL_BIRTHDAY, textViewBirthday.getText().toString());
+            contentValues.put(DatabaseHelper.COL_EMAIL, textViewEmail.getText().toString());
+            contentValues.put(DatabaseHelper.COL_PHONE, textViewPhone.getText().toString());
+            contentValues.put(DatabaseHelper.COL_ADULT_CONTENT, switchAdultContent.isChecked() ? 1 : 0);
             Log.d(TAG, "Saving changes for user: " + username + ", Adult Content: " + switchAdultContent.isChecked());
 
             myDb.updateUser(username, contentValues);

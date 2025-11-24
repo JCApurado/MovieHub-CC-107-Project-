@@ -85,7 +85,7 @@ public class HomeFragment extends Fragment {
         if (username != null) {
             try (Cursor cursor = myDb.getUserData(username)) {
                 if (cursor.moveToFirst()) {
-                    int adultContentIndex = cursor.getColumnIndex(DatabaseHelper.COL_8);
+                    int adultContentIndex = cursor.getColumnIndex(DatabaseHelper.COL_ADULT_CONTENT);
                     if (adultContentIndex != -1) {
                         includeAdult = cursor.getInt(adultContentIndex) == 1;
                         Log.d(TAG, "Adult content setting loaded: " + includeAdult);
@@ -143,20 +143,20 @@ public class HomeFragment extends Fragment {
         }
 
         apiService.getTrendingShows(options)
-                .enqueue(new Callback<Movie>() {
+                .enqueue(new Callback<TvShow>() {
                     @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
+                    public void onResponse(Call<TvShow> call, Response<TvShow> response) {
                         if (response.isSuccessful()) {
-                            List<Movie> shows = response.body().results;
+                            List<TvShow> shows = response.body().results;
                             if (!includeAdult) {
                                 shows = shows.stream().filter(show -> !show.isAdult()).collect(Collectors.toList());
                             }
-                            recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
+                            recyclerTrendingShows.setAdapter(new TvShowAdapter(getContext(), shows));
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<Movie> call, Throwable t) {
+                    public void onFailure(Call<TvShow> call, Throwable t) {
                         Log.e(TAG, "Failed to load trending shows", t);
                     }
                 });

@@ -29,7 +29,7 @@ public class Login extends AppCompatActivity {
             intent.putExtra("load_home_fragment", true);
             startActivity(intent);
             finish();
-            return; 
+            return;
         }
 
         setContentView(R.layout.activity_login);
@@ -90,7 +90,7 @@ public class Login extends AppCompatActivity {
 
     private boolean checkUser(String username, String password) {
         SQLiteDatabase db = myDb.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + DatabaseHelper.TABLE_NAME + " WHERE USERNAME = ? AND PASSWORD = ?", new String[]{username, password});
+        Cursor cursor = db.rawQuery("SELECT * FROM " + DatabaseHelper.TABLE_USERS + " WHERE USERNAME = ? AND PASSWORD = ?", new String[]{username, password});
         boolean exists = cursor.getCount() > 0;
         cursor.close();
         return exists;

@@ -49,10 +49,8 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> 
             Intent intent = new Intent(context, movie_overview.class);
             intent.putExtra("movie_id", movie.getId());
             intent.putExtra("poster_path", movie.getPoster());
-            intent.putExtra("title", movie.getNameOrTitle());
+            intent.putExtra("title", movie.getTitle());
             intent.putExtra("year", movie.getReleaseDate());
-            intent.putExtra("tv_id", movie.getId());
-            intent.putExtra("poster_path", movie.getPoster());
             context.startActivity(intent);
         });
 

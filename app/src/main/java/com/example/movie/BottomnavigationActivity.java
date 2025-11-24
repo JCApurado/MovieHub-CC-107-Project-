@@ -1,5 +1,6 @@
 package com.example.movie;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.MenuItem;
 
@@ -15,6 +16,7 @@ public class BottomnavigationActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         setContentView(R.layout.activity_bottomnavigation);
 
         BottomNavigationView navigationView = findViewById(R.id.bottom_navigation);

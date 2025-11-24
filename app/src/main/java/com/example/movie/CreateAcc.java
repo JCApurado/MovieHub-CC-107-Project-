@@ -83,7 +83,7 @@ public class CreateAcc extends AppCompatActivity implements DatePickerDialog.OnD
 
     private boolean isUserExists(String username) {
         SQLiteDatabase db = myDb.getReadableDatabase();
-        android.database.Cursor cursor = db.rawQuery("SELECT * FROM " + DatabaseHelper.TABLE_NAME + " WHERE USERNAME = ?", new String[]{username});
+        android.database.Cursor cursor = db.rawQuery("SELECT * FROM " + DatabaseHelper.TABLE_USERS + " WHERE USERNAME = ?", new String[]{username});
         boolean exists = cursor.getCount() > 0;
         cursor.close();
         return exists;
@@ -92,12 +92,12 @@ public class CreateAcc extends AppCompatActivity implements DatePickerDialog.OnD
     private void addUser(String username, String password, String name, String birthday, String email, String phone) {
         SQLiteDatabase db = myDb.getWritableDatabase();
         ContentValues contentValues = new ContentValues();
-        contentValues.put(DatabaseHelper.COL_2, username);
-        contentValues.put(DatabaseHelper.COL_3, password);
-        contentValues.put(DatabaseHelper.COL_4, name);
-        contentValues.put(DatabaseHelper.COL_5, birthday);
-        contentValues.put(DatabaseHelper.COL_6, email);
-        contentValues.put(DatabaseHelper.COL_7, phone);
-        db.insert(DatabaseHelper.TABLE_NAME, null, contentValues);
+        contentValues.put(DatabaseHelper.COL_USER, username);
+        contentValues.put(DatabaseHelper.COL_PASSWORD, password);
+        contentValues.put(DatabaseHelper.COL_NAME, name);
+        contentValues.put(DatabaseHelper.COL_BIRTHDAY, birthday);
+        contentValues.put(DatabaseHelper.COL_EMAIL, email);
+        contentValues.put(DatabaseHelper.COL_PHONE, phone);
+        db.insert(DatabaseHelper.TABLE_USERS, null, contentValues);
     }
 }

@@ -44,20 +44,19 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <androidx.cardview.widget.CardView
+            <FrameLayout
+                android:id="@+id/trailer_container"
                 android:layout_width="match_parent"
-                android:layout_height="200dp"
-                app:cardBackgroundColor="@color/black"
-                app:cardCornerRadius="8dp">
+                android:layout_height="220dp"
+                android:background="#000000"
+                android:visibility="gone">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:text="(Trailer)"
-                    android:textColor="@android:color/darker_gray" />
+                <WebView
+                    android:id="@+id/webview_trailer"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
 
-            </androidx.cardview.widget.CardView>
+            </FrameLayout>
 
             <RelativeLayout
                 android:layout_width="match_parent"
@@ -218,20 +217,13 @@
                 android:layout_marginBottom="50dp">
 
                 <Button
+                    android:id="@+id/btn_will_watch"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:backgroundTint="#CCCCCC"
                     android:text="WILL WATCH"
                     android:textColor="#000000" />
-
-                <Button
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:backgroundTint="#1C1C1E"
-                    android:text="BOOKMARK"
-                    android:textColor="@android:color/white" />
             </LinearLayout>
 
         </LinearLayout>
