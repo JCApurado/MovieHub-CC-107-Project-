@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:allowBackup="true"
@@ -14,7 +15,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Movie">
         <activity
-            android:name=".movie_overview"
+            android:name=".MovieOverview"
             android:exported="false" />
         <activity
             android:name=".SearchActivity"
@@ -23,7 +24,7 @@
             android:name=".CreateAcc"
             android:exported="false" />
         <activity
-            android:name=".Login"
+            android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -38,8 +39,10 @@
             android:name=".BottomnavigationActivity"
             android:exported="false" />
         <activity
-            android:name=".MainActivity"
+            android:name=".Login"
             android:exported="false" />
+        <activity android:name=".NoInternetActivity"/>
+
     </application>
 
 </manifest>

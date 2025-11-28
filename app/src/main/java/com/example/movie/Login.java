@@ -22,6 +22,16 @@ public class Login extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        SharedPreferences sharedPreferences = getSharedPreferences("user_prefs", MODE_PRIVATE);
+        if (sharedPreferences.contains("username")) {
+            Intent intent = new Intent(Login.this, BottomnavigationActivity.class);
+            intent.putExtra("load_home_fragment", true);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
         setContentView(R.layout.activity_login);
 
         myDb = new DatabaseHelper(this);
@@ -80,7 +90,7 @@ public class Login extends AppCompatActivity {
 
     private boolean checkUser(String username, String password) {
         SQLiteDatabase db = myDb.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT * FROM " + DatabaseHelper.TABLE_NAME + " WHERE USERNAME = ? AND PASSWORD = ?", new String[]{username, password});
+        Cursor cursor = db.rawQuery("SELECT * FROM " + DatabaseHelper.TABLE_USERS + " WHERE USERNAME = ? AND PASSWORD = ?", new String[]{username, password});
         boolean exists = cursor.getCount() > 0;
         cursor.close();
         return exists;

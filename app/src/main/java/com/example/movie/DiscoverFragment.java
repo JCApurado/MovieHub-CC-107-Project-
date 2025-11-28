@@ -3,7 +3,14 @@ package com.example.movie;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -17,10 +24,12 @@ import android.widget.SearchView;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
+
 
 public class DiscoverFragment extends Fragment {
 
@@ -31,10 +40,13 @@ public class DiscoverFragment extends Fragment {
 
     private Map<String, Integer> movieGenres;
     private Map<String, Integer> tvShowGenres;
+    private static final String TAG = "DiscoverFragment";
+    private boolean includeAdult = false;
+    private DatabaseHelper myDb;
+    private String username;
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_discover, container, false);
 
         recyclerTrendingMovies = view.findViewById(R.id.trending_movie);
@@ -47,10 +59,38 @@ public class DiscoverFragment extends Fragment {
         setupRecycler(recyclerTrendingShows);
 
         apiService = RetrofitClient.getClient().create(TmdbApi.class);
+        myDb = new DatabaseHelper(getContext());
+
+        SharedPreferences sp = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        username = sp.getString("username", null);
 
         initializeGenres();
         loadTrendingMovies();
         loadTrendingShows();
+
+        filterMoviesIcon.setOnClickListener(v -> showGenreDialog(true));
+        filterShowsIcon.setOnClickListener(v -> showGenreDialog(false));
+
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                Intent intent = new Intent(getContext(), SearchActivity.class);
+                intent.putExtra("query", query);
+                startActivity(intent);
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                return false;
+            }
+        });
+
+        apiService = RetrofitClient.getClient().create(TmdbApi.class);
+        myDb = new DatabaseHelper(getContext());
+
+        SharedPreferences sharedPreferences = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        username = sharedPreferences.getString("username", null);
 
         filterMoviesIcon.setOnClickListener(v -> showGenreDialog(true));
         filterShowsIcon.setOnClickListener(v -> showGenreDialog(false));
@@ -137,6 +177,31 @@ public class DiscoverFragment extends Fragment {
     }
 
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadAdultContentSetting();
+        loadTrendingMovies();
+        loadTrendingShows();
+    }
+
+    private void loadAdultContentSetting() {
+        if (username != null) {
+            try (Cursor cursor = myDb.getUserData(username)) {
+                if (cursor.moveToFirst()) {
+                    int adultContentIndex = cursor.getColumnIndex(DatabaseHelper.COL_ADULT_CONTENT);
+                    if (adultContentIndex != -1) {
+                        includeAdult = cursor.getInt(adultContentIndex) == 1;
+                        Log.d(TAG, "Adult content setting loaded: " + includeAdult);
+                    }
+                }
+            }
+        } else {
+            includeAdult = false;
+            Log.d(TAG, "Guest user, adult content disabled.");
+        }
+    }
+
     private void setupRecycler(RecyclerView recyclerView) {
         recyclerView.setLayoutManager(
                 new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false)
@@ -144,66 +209,143 @@ public class DiscoverFragment extends Fragment {
     }
 
     private void loadTrendingMovies() {
-        apiService.getTrendingMovies(Constants.TMDB_API_KEY)
-                .enqueue(new Callback<MovieResponse>() {
+        Map<String, String> options = new HashMap<>();
+        options.put("api_key", Constants.TMDB_API_KEY);
+        options.put("sort_by", "popularity.desc");
+        options.put("include_adult", String.valueOf(includeAdult));
+
+        if (!includeAdult) {
+            options.put("certification_country", "US");
+            options.put("certification.lte", "PG-13");
+        }
+
+        apiService.getTrendingMovies(options)
+                .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<Movie> movies = response.body().results;
-                            recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
+                            recyclerTrendingMovies.setAdapter(
+                                    new MovieAdapter(getContext(), movies, movie -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(movie.id),
+                                                movie.title,
+                                                movie.poster_path,
+                                                "movie"
+                                        );
+                                    })
+                            );
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
+                    public void onFailure(Call<Movie> call, Throwable t) { }
                 });
     }
 
     private void loadTrendingShows() {
-        apiService.getTrendingShows(Constants.TMDB_API_KEY)
-                .enqueue(new Callback<MovieResponse>() {
+        Map<String, String> options = new HashMap<>();
+        options.put("api_key", Constants.TMDB_API_KEY);
+        options.put("sort_by", "popularity.desc");
+        options.put("include_adult", String.valueOf(includeAdult));
+
+        if (!includeAdult) {
+            options.put("certification_country", "US");
+            options.put("certification.lte", "PG-13");
+        }
+
+        apiService.getTrendingShows(options)
+                .enqueue(new Callback<TvShow>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<TvShow> call, Response<TvShow> response) {
                         if (response.isSuccessful() && response.body() != null) {
-                            List<Movie> shows = response.body().results;
-                            recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
+                            List<TvShow> shows = response.body().results;
+                            recyclerTrendingShows.setAdapter(
+                                    new TvShowAdapter(getContext(), shows, show -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(show.id),
+                                                show.name,
+                                                show.poster_path,
+                                                "tv"
+                                        );
+                                    })
+                            );
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
+                    public void onFailure(Call<TvShow> call, Throwable t) { }
                 });
     }
 
     private void loadMoviesByGenre(int genreId) {
         apiService.getMoviesByGenre(Constants.TMDB_API_KEY, genreId)
-                .enqueue(new Callback<MovieResponse>() {
+                .enqueue(new Callback<Movie>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<Movie> movies = response.body().results;
-                            recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
+                            recyclerTrendingMovies.setAdapter(
+                                    new MovieAdapter(getContext(), movies, movie -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(movie.id),
+                                                movie.title,
+                                                movie.poster_path,
+                                                "movie"
+                                        );
+                                    })
+                            );
+
                         }
                     }
-
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
+                    public void onFailure(Call<Movie> call, Throwable t) { }
                 });
-    }
 
+
+    }
     private void loadShowsByGenre(int genreId) {
+
         apiService.getShowsByGenre(Constants.TMDB_API_KEY, genreId)
-                .enqueue(new Callback<MovieResponse>() {
+                .enqueue(new Callback<TvShow>() {
                     @Override
-                    public void onResponse(Call<MovieResponse> call, Response<MovieResponse> response) {
+                    public void onResponse(Call<TvShow> call, Response<TvShow> response) {
                         if (response.isSuccessful() && response.body() != null) {
-                            List<Movie> shows = response.body().results;
-                            recyclerTrendingShows.setAdapter(new MovieAdapter(getContext(), shows));
+                            List<TvShow> shows = response.body().results;
+                            recyclerTrendingShows.setAdapter(
+                                    new TvShowAdapter(getContext(), shows, show -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(show.id),
+                                                show.name,
+                                                show.poster_path,
+                                                "tv"
+                                        );
+                                    })
+                            );
+
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<MovieResponse> call, Throwable t) { }
+                    public void onFailure(Call<TvShow> call, Throwable t) { }
                 });
     }
+
+    private void saveToRecentlyViewed(String id, String title, String poster, String type) {
+        SharedPreferences prefs = requireContext()
+                .getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+
+        long timestamp = System.currentTimeMillis(); // used ONLY for sorting
+
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type);
+        editor.apply();
+    }
+
 }
+
+

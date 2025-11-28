@@ -9,16 +9,18 @@
 
     tools:context=".CreateAcc">
 
-    <EditText
-        android:id="@+id/editTextBirthday"
+    <TextView
+        android:id="@+id/textViewBirthday"
         android:layout_width="239dp"
         android:layout_height="46dp"
         android:background="@drawable/border"
         android:ems="10"
         android:hint="Birthday"
-        android:inputType="textEmailAddress"
+        android:gravity="center_vertical"
         android:paddingLeft="20dp"
+        android:textColor="@color/white"
         android:textColorHint="@color/grey"
+        android:onClick="showDatePickerDialog"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
