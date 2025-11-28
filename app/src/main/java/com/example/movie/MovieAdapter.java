@@ -6,7 +6,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -20,9 +19,16 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> 
     private Context context;
     private List<Movie> movieList;
 
-    public MovieAdapter(Context context, List<Movie> movieList) {
+    public interface OnMovieClickListener {
+        void onMovieClick(Movie movie);
+    }
+
+    private OnMovieClickListener listener;
+
+    public MovieAdapter(Context context, List<Movie> movieList, OnMovieClickListener listener) {
         this.context = context;
         this.movieList = movieList;
+        this.listener = listener;
     }
 
     @NonNull
@@ -38,19 +44,22 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> 
 
         // Load poster image with Glide
         Glide.with(context)
-                .load(movie.getPoster())     // Full TMDB image URL
-                .placeholder(R.drawable.placeholder)  // Optional placeholder
+                .load(movie.getPoster())
+                .placeholder(R.drawable.placeholder)
                 .into(holder.imageView);
 
         // If your poster_item layout has a title text, enable below:
         // holder.textTitle.setText(movie.getNameOrTitle());
 
         holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(context, movie_overview.class);
+            Intent intent = new Intent(context, MovieOverview.class);
             intent.putExtra("movie_id", movie.getId());
             intent.putExtra("poster_path", movie.getPoster());
             intent.putExtra("title", movie.getTitle());
             intent.putExtra("year", movie.getReleaseDate());
+            if (listener != null) {
+                listener.onMovieClick(movieList.get(position));
+            }
             context.startActivity(intent);
         });
 

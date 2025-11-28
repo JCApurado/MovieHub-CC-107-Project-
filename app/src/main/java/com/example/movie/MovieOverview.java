@@ -18,12 +18,12 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
-import java.util.List;
+
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class movie_overview extends AppCompatActivity {
+public class MovieOverview extends AppCompatActivity {
 
     private WebView webViewTrailer;
     private View trailerContainer;
@@ -189,7 +189,7 @@ public class movie_overview extends AppCompatActivity {
                     currentMovie = movie;
 
                     String url = "https://image.tmdb.org/t/p/w780" + movie.getPoster();
-                    Glide.with(movie_overview.this).load(url).into(posterImage);
+                    Glide.with(MovieOverview.this).load(url).into(posterImage);
                 }
             }
 
@@ -215,7 +215,7 @@ public class movie_overview extends AppCompatActivity {
                     currentTvShow = tvShow;
 
                     String url = "https://image.tmdb.org/t/p/w780" + tvShow.getPoster();
-                    Glide.with(movie_overview.this).load(url).into(posterImage);
+                    Glide.with(MovieOverview.this).load(url).into(posterImage);
                 }
             }
 
@@ -232,7 +232,7 @@ public class movie_overview extends AppCompatActivity {
             @Override
             public void onResponse(Call<Cast> call, Response<Cast> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    actorList.setAdapter(new ActorAdapter(movie_overview.this, response.body().getCast()));
+                    actorList.setAdapter(new ActorAdapter(MovieOverview.this, response.body().getCast()));
                 }
             }
             @Override public void onFailure(Call<Cast> call, Throwable t) {}
@@ -244,7 +244,7 @@ public class movie_overview extends AppCompatActivity {
             @Override
             public void onResponse(Call<Cast> call, Response<Cast> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    actorList.setAdapter(new ActorAdapter(movie_overview.this, response.body().getCast()));
+                    actorList.setAdapter(new ActorAdapter(MovieOverview.this, response.body().getCast()));
                 }
             }
             @Override public void onFailure(Call<Cast> call, Throwable t) {}

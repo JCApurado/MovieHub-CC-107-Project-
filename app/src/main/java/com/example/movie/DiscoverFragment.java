@@ -30,6 +30,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
+
 public class DiscoverFragment extends Fragment {
 
     RecyclerView recyclerTrendingMovies, recyclerTrendingShows;
@@ -224,7 +225,17 @@ public class DiscoverFragment extends Fragment {
                     public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<Movie> movies = response.body().results;
-                            recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
+                            recyclerTrendingMovies.setAdapter(
+                                    new MovieAdapter(getContext(), movies, movie -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(movie.id),
+                                                movie.title,
+                                                movie.poster_path,
+                                                "movie"
+                                        );
+                                    })
+                            );
                         }
                     }
 
@@ -250,7 +261,17 @@ public class DiscoverFragment extends Fragment {
                     public void onResponse(Call<TvShow> call, Response<TvShow> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<TvShow> shows = response.body().results;
-                            recyclerTrendingShows.setAdapter(new TvShowAdapter(getContext(), shows));
+                            recyclerTrendingShows.setAdapter(
+                                    new TvShowAdapter(getContext(), shows, show -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(show.id),
+                                                show.name,
+                                                show.poster_path,
+                                                "tv"
+                                        );
+                                    })
+                            );
                         }
                     }
 
@@ -266,7 +287,18 @@ public class DiscoverFragment extends Fragment {
                     public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<Movie> movies = response.body().results;
-                            recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
+                            recyclerTrendingMovies.setAdapter(
+                                    new MovieAdapter(getContext(), movies, movie -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(movie.id),
+                                                movie.title,
+                                                movie.poster_path,
+                                                "movie"
+                                        );
+                                    })
+                            );
+
                         }
                     }
                     @Override
@@ -283,7 +315,18 @@ public class DiscoverFragment extends Fragment {
                     public void onResponse(Call<TvShow> call, Response<TvShow> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<TvShow> shows = response.body().results;
-                            recyclerTrendingShows.setAdapter(new TvShowAdapter(getContext(), shows));
+                            recyclerTrendingShows.setAdapter(
+                                    new TvShowAdapter(getContext(), shows, show -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(show.id),
+                                                show.name,
+                                                show.poster_path,
+                                                "tv"
+                                        );
+                                    })
+                            );
+
                         }
                     }
 
@@ -291,6 +334,18 @@ public class DiscoverFragment extends Fragment {
                     public void onFailure(Call<TvShow> call, Throwable t) { }
                 });
     }
+
+    private void saveToRecentlyViewed(String id, String title, String poster, String type) {
+        SharedPreferences prefs = requireContext()
+                .getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+
+        long timestamp = System.currentTimeMillis(); // used ONLY for sorting
+
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type);
+        editor.apply();
+    }
+
 }
 
 

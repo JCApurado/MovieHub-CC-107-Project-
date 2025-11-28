@@ -19,10 +19,18 @@ public class TvShowAdapter extends RecyclerView.Adapter<TvShowAdapter.ViewHolder
     private Context context;
     private List<TvShow> tvShowList;
 
-    public TvShowAdapter(Context context, List<TvShow> tvShowList) {
+    public interface OnShowClickListener {
+        void onShowClick(TvShow show);
+    }
+
+    private OnShowClickListener listener;
+
+    public TvShowAdapter(Context context, List<TvShow> tvShowList, OnShowClickListener listener) {
         this.context = context;
         this.tvShowList = tvShowList;
+        this.listener = listener;
     }
+
 
     @NonNull
     @Override
@@ -45,11 +53,14 @@ public class TvShowAdapter extends RecyclerView.Adapter<TvShowAdapter.ViewHolder
         // holder.textTitle.setText(movie.getNameOrTitle());
 
         holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(context, movie_overview.class);
+            Intent intent = new Intent(context, MovieOverview.class);
             intent.putExtra("tv_id", tv.getId());
             intent.putExtra("poster_path", tv.getPoster());
             intent.putExtra("title", tv.getName());
             intent.putExtra("year", tv.getReleaseDate());
+            if (listener != null) {
+                listener.onShowClick(tvShowList.get(position));
+            }
             context.startActivity(intent);
         });
 

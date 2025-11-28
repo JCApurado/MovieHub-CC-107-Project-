@@ -38,28 +38,25 @@ public class CreateAcc extends AppCompatActivity implements DatePickerDialog.OnD
         editTextPhone = findViewById(R.id.editTextPhone);
         buttonCreate = findViewById(R.id.buttonCreate);
 
-        buttonCreate.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String username = editTextUsername.getText().toString();
-                String password = editTextPassword.getText().toString();
-                String name = editTextName.getText().toString();
-                String birthday = textViewBirthday.getText().toString();
-                String email = editTextEmail.getText().toString();
-                String phone = editTextPhone.getText().toString();
+        buttonCreate.setOnClickListener(v -> {
+            String username = editTextUsername.getText().toString();
+            String password = editTextPassword.getText().toString();
+            String name = editTextName.getText().toString();
+            String birthday = textViewBirthday.getText().toString();
+            String email = editTextEmail.getText().toString();
+            String phone = editTextPhone.getText().toString();
 
-                if (username.isEmpty() || password.isEmpty() || name.isEmpty() || birthday.isEmpty() || email.isEmpty() || phone.isEmpty()) {
-                    Toast.makeText(CreateAcc.this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
+            if (username.isEmpty() || password.isEmpty() || name.isEmpty() || birthday.isEmpty() || email.isEmpty() || phone.isEmpty()) {
+                Toast.makeText(CreateAcc.this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
+            } else {
+                if (isUserExists(username)) {
+                    Toast.makeText(CreateAcc.this, "Username already exists", Toast.LENGTH_SHORT).show();
                 } else {
-                    if (isUserExists(username)) {
-                        Toast.makeText(CreateAcc.this, "Username already exists", Toast.LENGTH_SHORT).show();
-                    } else {
-                        addUser(username, password, name, birthday, email, phone);
-                        Toast.makeText(CreateAcc.this, "Account Created Successfully", Toast.LENGTH_SHORT).show();
-                        Intent intent = new Intent(CreateAcc.this, Login.class);
-                        startActivity(intent);
-                        finish();
-                    }
+                    addUser(username, password, name, birthday, email, phone);
+                    Toast.makeText(CreateAcc.this, "Account Created Successfully", Toast.LENGTH_SHORT).show();
+                    Intent intent = new Intent(CreateAcc.this, Login.class);
+                    startActivity(intent);
+                    finish();
                 }
             }
         });

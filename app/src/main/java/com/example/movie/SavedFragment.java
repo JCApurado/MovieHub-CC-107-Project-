@@ -13,6 +13,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.SearchView;
+import android.widget.TextView;
+
 import java.util.ArrayList;
 
 public class SavedFragment extends Fragment {
@@ -25,6 +27,8 @@ public class SavedFragment extends Fragment {
     private boolean includeAdult = false;
     private static final String TAG = "SavedFragment";
 
+    TextView labelMovies, labelShows, emptyText;
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -33,6 +37,10 @@ public class SavedFragment extends Fragment {
         recyclerWillWatchMovies = view.findViewById(R.id.willwatch_movie);
         recyclerWillWatchShows = view.findViewById(R.id.willwatch_show);
         searchView = view.findViewById(R.id.search_view_saved);
+
+        labelMovies = view.findViewById(R.id.label_movies);
+        labelShows = view.findViewById(R.id.label_shows);
+        emptyText = view.findViewById(R.id.empty_text);
 
         setupRecycler(recyclerWillWatchMovies);
         setupRecycler(recyclerWillWatchShows);
@@ -54,7 +62,7 @@ public class SavedFragment extends Fragment {
 
         db = new DatabaseHelper(getContext());
 
-        SharedPreferences sharedPreferences = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        SharedPreferences sharedPreferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         username = sharedPreferences.getString("username", "guest");
 
         boolean isGuest = username.equals("guest");
@@ -80,6 +88,7 @@ public class SavedFragment extends Fragment {
         loadAdultContentSetting();
         loadWillWatchMovies();
         loadWillWatchShows();
+        updateVisibility();
     }
 
     private void loadAdultContentSetting() {
@@ -104,10 +113,11 @@ public class SavedFragment extends Fragment {
         );
     }
 
+    private ArrayList<Movie> movieList = new ArrayList<>();
     private void loadWillWatchMovies() {
-        Cursor cursor = db.getWillWatchItems(username);
+        movieList.clear();
 
-        ArrayList<Movie> movieList = new ArrayList<>();
+        Cursor cursor = db.getWillWatchItems(username);
 
         if (cursor != null && cursor.moveToFirst()) {
             do {
@@ -131,13 +141,25 @@ public class SavedFragment extends Fragment {
             cursor.close();
         }
 
-        recyclerWillWatchMovies.setAdapter(new MovieAdapter(getContext(), movieList));
+        recyclerWillWatchMovies.setAdapter(
+                new MovieAdapter(getContext(), movieList, movie -> {
+
+                    saveToRecentlyViewed(
+                            String.valueOf(movie.id),
+                            movie.title,
+                            movie.poster_path,
+                            "movie"
+                    );
+                })
+        );
+
     }
 
+    private ArrayList<TvShow> showList = new ArrayList<>();
     private void loadWillWatchShows() {
-        Cursor cursor = db.getWillWatchItems(username);
+        showList.clear();
 
-        ArrayList<TvShow> showList = new ArrayList<>();
+        Cursor cursor = db.getWillWatchItems(username);
 
         if (cursor != null && cursor.moveToFirst()) {
             do {
@@ -161,6 +183,46 @@ public class SavedFragment extends Fragment {
             cursor.close();
         }
 
-        recyclerWillWatchShows.setAdapter(new TvShowAdapter(getContext(), showList));
+        recyclerWillWatchShows.setAdapter(
+                new TvShowAdapter(getContext(), showList, show -> {
+
+                    saveToRecentlyViewed(
+                            String.valueOf(show.id),
+                            show.name,
+                            show.poster_path,
+                            "tv"
+                    );
+                })
+        );
+
+    }
+
+    private void updateVisibility() {
+
+        boolean hasMovies = !movieList.isEmpty();
+        boolean hasShows = !showList.isEmpty();
+
+        labelMovies.setVisibility(hasMovies ? View.VISIBLE : View.GONE);
+        recyclerWillWatchMovies.setVisibility(hasMovies ? View.VISIBLE : View.GONE);
+
+        labelShows.setVisibility(hasShows ? View.VISIBLE : View.GONE);
+        recyclerWillWatchShows.setVisibility(hasShows ? View.VISIBLE : View.GONE);
+
+        if (!hasMovies && !hasShows) {
+            emptyText.setVisibility(View.VISIBLE);
+        } else {
+            emptyText.setVisibility(View.GONE);
+        }
+    }
+
+    private void saveToRecentlyViewed(String id, String title, String poster, String type) {
+        SharedPreferences prefs = requireContext()
+                .getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+
+        long timestamp = System.currentTimeMillis(); // used ONLY for sorting
+
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type);
+        editor.apply();
     }
 }

@@ -13,8 +13,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.LinearLayout;
 import android.widget.SearchView;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +37,12 @@ public class HomeFragment extends Fragment {
     private DatabaseHelper myDb;
     private String username;
 
+
+    LinearLayout recentlyViewed;
+    Button btnClearRecent;
+
+
+
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -44,6 +53,9 @@ public class HomeFragment extends Fragment {
         recyclerTrendingMovies = view.findViewById(R.id.recycler_trending_movies);
         recyclerTrendingShows = view.findViewById(R.id.recycler_trending_shows);
         searchView = view.findViewById(R.id.search_view_home);
+        recentlyViewed = view.findViewById(R.id.recently_viewed);
+
+        btnClearRecent = view.findViewById(R.id.btn_clear_recent);
 
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
@@ -67,6 +79,26 @@ public class HomeFragment extends Fragment {
         apiService = RetrofitClient.getClient().create(TmdbApi.class);
         myDb = new DatabaseHelper(getContext());
 
+        btnClearRecent.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Clear Recently Viewed")
+                .setMessage("Are you sure you want to clear your viewing history?")
+                .setPositiveButton("YES", (dialog, which) -> {
+
+                    SharedPreferences prefs = requireContext()
+                            .getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+                    prefs.edit().clear().apply();
+
+                    recyclerRecent.setAdapter(
+                            new RecentlyViewedAdapter(getContext(),
+                                    new java.util.ArrayList<>(), null)
+                    );
+
+                    recentlyViewed.setVisibility(View.GONE);
+
+                })
+                .setNegativeButton("CANCEL", null)
+                .show());
+
         SharedPreferences sp = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         username = sp.getString("username", null);
 
@@ -79,7 +111,10 @@ public class HomeFragment extends Fragment {
         loadAdultContentSetting();
         loadTrendingMovies();
         loadTrendingShows();
+        loadRecentlyViewed();
     }
+
+
 
     private void loadAdultContentSetting() {
         if (username != null) {
@@ -123,7 +158,20 @@ public class HomeFragment extends Fragment {
                             if (!includeAdult) {
                                 movies = movies.stream().filter(show -> !show.isAdult()).collect(Collectors.toList());
                             }
-                            recyclerTrendingMovies.setAdapter(new MovieAdapter(getContext(), movies));
+                            recyclerTrendingMovies.setAdapter(
+                                    new MovieAdapter(getContext(), movies, movie -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(movie.id),
+                                                movie.title,
+                                                movie.poster_path,
+                                                "movie"
+                                        );
+
+                                        loadRecentlyViewed();
+                                    })
+                            );
+
                         }
                     }
 
@@ -151,7 +199,19 @@ public class HomeFragment extends Fragment {
                             if (!includeAdult) {
                                 shows = shows.stream().filter(show -> !show.isAdult()).collect(Collectors.toList());
                             }
-                            recyclerTrendingShows.setAdapter(new TvShowAdapter(getContext(), shows));
+                            recyclerTrendingShows.setAdapter(
+                                    new TvShowAdapter(getContext(), shows, show -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(show.id),
+                                                show.name,
+                                                show.poster_path,
+                                                "show"
+                                        );
+
+                                        loadRecentlyViewed();
+                                    })
+                            );
                         }
                     }
 
@@ -161,4 +221,80 @@ public class HomeFragment extends Fragment {
                     }
                 });
     }
+
+
+    // Update this method signature and implementation
+    private void saveToRecentlyViewed(String id, String title, String poster, String type) {
+        SharedPreferences prefs = requireContext()
+                .getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+
+        long timestamp = System.currentTimeMillis();
+
+        SharedPreferences.Editor editor = prefs.edit();
+        // Format: Title | Poster | Timestamp | Type
+        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type);
+        editor.apply();
+    }
+
+
+    private void loadRecentlyViewed() {
+
+        SharedPreferences prefs = requireContext()
+                .getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+
+        Map<String, ?> all = prefs.getAll();
+        List<RecentlyViewedItem> recentList = new ArrayList<>();
+
+        for (Map.Entry<String, ?> entry : all.entrySet()) {
+            String value = entry.getValue().toString();
+            String[] data = value.split("\\|");
+
+            if (data.length < 4) continue; // Safety
+
+            RecentlyViewedItem item = new RecentlyViewedItem();
+            item.id = Integer.parseInt(entry.getKey());
+            item.title = data[0];
+            item.poster_path = data[1];
+            item.timestamp = Long.parseLong(data[2]);
+            item.type = data[3]; // "movie" or "tv"
+
+            recentList.add(item);
+        }
+
+        // ✅ Sort by newest first
+        java.util.Collections.sort(recentList, (a, b) ->
+                Long.compare(b.timestamp, a.timestamp)
+        );
+
+        RecentlyViewedAdapter adapter = new RecentlyViewedAdapter(
+                getContext(),
+                recentList,
+                item -> {
+
+                    Intent intent = new Intent(getContext(), MovieOverview.class);
+
+                    if (item.type.equals("movie")) {
+                        intent.putExtra("movie_id", item.id);
+                    } else {
+                        intent.putExtra("tv_id", item.id);
+                    }
+
+                    intent.putExtra("poster_path", item.poster_path);
+                    intent.putExtra("title", item.title);
+
+                    startActivity(intent);
+                }
+        );
+
+        recyclerRecent.setAdapter(adapter);
+
+        if (recentList.isEmpty()) {
+            recentlyViewed.setVisibility(View.GONE);
+        } else {
+            recentlyViewed.setVisibility(View.VISIBLE);
+        }
+    }
+
+
+
 }

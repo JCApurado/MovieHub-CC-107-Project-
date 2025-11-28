@@ -13,6 +13,9 @@ public class Movie{
     public double vote_average;
     public boolean adult;
 
+    public long tempTimestamp;
+
+
     public Movie() {
 
     }

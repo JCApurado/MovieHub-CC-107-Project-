@@ -1,6 +1,7 @@
 package com.example.movie;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.os.Bundle;
@@ -109,7 +110,17 @@ public class SearchActivity extends AppCompatActivity {
                     public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null && response.body().results != null && !response.body().results.isEmpty()) {
                             List<Movie> movies = response.body().results;
-                            recyclerViewMovies.setAdapter(new MovieAdapter(SearchActivity.this, movies));
+                            recyclerViewMovies.setAdapter(
+                                    new MovieAdapter(SearchActivity.this, movies, movie -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(movie.id),
+                                                movie.title,
+                                                movie.poster_path,"movie"
+                                        );
+                                    })
+                            );
+
                             noMoviesTextView.setVisibility(View.GONE);
                         } else {
                             recyclerViewMovies.setVisibility(View.GONE);
@@ -143,7 +154,18 @@ public class SearchActivity extends AppCompatActivity {
                     public void onResponse(Call<TvShow> call, Response<TvShow> response) {
                         if (response.isSuccessful() && response.body() != null && response.body().results != null && !response.body().results.isEmpty()) {
                             List<TvShow> shows = response.body().results;
-                            recyclerViewShows.setAdapter(new TvShowAdapter(SearchActivity.this, shows));
+                            recyclerViewShows.setAdapter(
+                                    new TvShowAdapter(SearchActivity.this, shows, show -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(show.id),
+                                                show.name,
+                                                show.poster_path,
+                                                "tv"
+                                        );
+                                    })
+                            );
+
                             noShowsTextView.setVisibility(View.GONE);
                         } else {
                             recyclerViewShows.setVisibility(View.GONE);
@@ -178,7 +200,18 @@ public class SearchActivity extends AppCompatActivity {
                     public void onResponse(Call<Movie> call, Response<Movie> response) {
                         if (response.isSuccessful()) {
                             List<Movie> movies = response.body().results;
-                            recyclerViewMovies.setAdapter(new MovieAdapter(SearchActivity.this, movies));
+                            recyclerViewMovies.setAdapter(
+                                    new MovieAdapter(SearchActivity.this, movies, movie -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(movie.id),
+                                                movie.title,
+                                                movie.poster_path,
+                                                "movie"
+                                        );
+                                    })
+                            );
+
                             recyclerViewMovies.setVisibility(View.VISIBLE);
                         }
                     }
@@ -205,7 +238,18 @@ public class SearchActivity extends AppCompatActivity {
                     public void onResponse(Call<TvShow> call, Response<TvShow> response) {
                         if (response.isSuccessful()) {
                             List<TvShow> shows = response.body().results;
-                            recyclerViewShows.setAdapter(new TvShowAdapter(SearchActivity.this, shows));
+                            recyclerViewShows.setAdapter(
+                                    new TvShowAdapter(SearchActivity.this, shows, show -> {
+
+                                        saveToRecentlyViewed(
+                                                String.valueOf(show.id),
+                                                show.name,
+                                                show.poster_path,
+                                                "tv"
+                                        );
+                                    })
+                            );
+
                             recyclerViewShows.setVisibility(View.VISIBLE);
                         }
                     }
@@ -214,4 +258,16 @@ public class SearchActivity extends AppCompatActivity {
                     public void onFailure(Call<TvShow> call, Throwable t) { }
                 });
     }
+
+    private void saveToRecentlyViewed(String id, String title, String poster, String type) {
+        SharedPreferences prefs = getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+
+        long timestamp = System.currentTimeMillis();
+
+        SharedPreferences.Editor editor = prefs.edit();
+        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type);
+        editor.apply();
+    }
+
+
 }
