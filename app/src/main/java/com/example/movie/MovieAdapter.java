@@ -52,7 +52,7 @@ public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> 
         // holder.textTitle.setText(movie.getNameOrTitle());
 
         holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(context, MovieOverview.class);
+            Intent intent = new Intent(context, MediaOverview.class);
             intent.putExtra("movie_id", movie.getId());
             intent.putExtra("poster_path", movie.getPoster());
             intent.putExtra("title", movie.getTitle());

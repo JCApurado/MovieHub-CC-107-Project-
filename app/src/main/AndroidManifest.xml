@@ -15,7 +15,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Movie">
         <activity
-            android:name=".MovieOverview"
+            android:name=".MediaOverview"
             android:exported="false" />
         <activity
             android:name=".SearchActivity"

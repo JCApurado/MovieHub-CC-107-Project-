@@ -271,7 +271,7 @@ public class HomeFragment extends Fragment {
                 recentList,
                 item -> {
 
-                    Intent intent = new Intent(getContext(), MovieOverview.class);
+                    Intent intent = new Intent(getContext(), MediaOverview.class);
 
                     if (item.type.equals("movie")) {
                         intent.putExtra("movie_id", item.id);

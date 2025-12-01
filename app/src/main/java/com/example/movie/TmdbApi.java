@@ -57,6 +57,19 @@ public interface TmdbApi {
             @Query("api_key") String apiKey
     );
 
+    @GET("movie/{movie_id}/reviews")
+    Call<Review> getMovieReviews(
+            @Path("movie_id") int movieId,
+            @Query("api_key") String apiKey
+    );
+
+    @GET("tv/{tv_id}/reviews")
+    Call<Review> getTvReviews(
+            @Path("tv_id") int tvId,
+            @Query("api_key") String apiKey
+    );
+
+
 
 
 
