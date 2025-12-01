@@ -13,6 +13,8 @@ public class TvShow {
     public double vote_average;
     public boolean adult;
 
+    private List<Genre> genres;
+
     public TvShow() {
 
     }
@@ -83,6 +85,10 @@ public class TvShow {
 
     public boolean isAdult() {
         return adult;
+    }
+
+    public List<Genre> getGenres() {
+        return genres;
     }
 
 }

@@ -29,7 +29,7 @@
                 android:fontFamily="@font/harlowsi"
                 android:text="MovieHub"
                 android:textColor="@android:color/white"
-                android:textSize="20sp" />
+                android:textSize="20sp"/>
 
             <ImageView
                 android:layout_width="30dp"
@@ -63,8 +63,8 @@
                 android:layout_height="wrap_content"
                 android:text="Upcoming Movies and Shows"
                 android:textColor="@android:color/white"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textSize="20sp"
+                android:fontFamily="@font/gantariregular"/>
 
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
@@ -229,8 +229,8 @@
                     android:layout_weight="1"
                     android:text="Recently Viewed"
                     android:textColor="@android:color/white"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:textSize="20sp"
+                    android:fontFamily="@font/gantariregular" />
 
                 <Button
                     android:padding="0dp"
@@ -241,6 +241,7 @@
                     android:text="CLEAR HISTORY"
                     android:textSize="15dp"
                     android:backgroundTint="#00000000"
+                    android:fontFamily="@font/gantariregular"
                     android:textColor="@android:color/darker_gray"/>
             </LinearLayout>
 
@@ -257,8 +258,8 @@
                 android:layout_marginTop="16dp"
                 android:text="Trending Movies"
                 android:textColor="@android:color/white"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textSize="20sp"
+                android:fontFamily="@font/gantariregular"/>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recycler_trending_movies"
@@ -272,8 +273,8 @@
                 android:layout_marginTop="16dp"
                 android:text="Trending Shows"
                 android:textColor="@android:color/white"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textSize="20sp"
+                android:fontFamily="@font/gantariregular"/>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recycler_trending_shows"

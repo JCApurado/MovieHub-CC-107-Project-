@@ -71,8 +71,8 @@
                     android:layout_height="wrap_content"
                     android:text="Trending Movies"
                     android:textColor="@android:color/white"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:textSize="20sp"
+                    android:fontFamily="@font/gantariregular" />
 
                 <ImageView
                     android:id="@+id/filter_movies_icon"
@@ -101,8 +101,8 @@
                     android:layout_height="wrap_content"
                     android:text="Trending Shows"
                     android:textColor="@android:color/white"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:textSize="20sp"
+                    android:fontFamily="@font/gantariregular" />
 
                 <ImageView
                     android:id="@+id/filter_shows_icon"

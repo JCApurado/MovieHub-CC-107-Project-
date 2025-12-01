@@ -36,8 +36,8 @@ public class MediaOverview extends AppCompatActivity {
     private View trailerContainer;
 
     ImageView backArrow, posterImage;
-    TextView titleText, overviewText, releaseDateText, ratingText;
-    RecyclerView actorList, reviewList;;
+    TextView titleText, overviewText, releaseDateText, ratingText, genreText;
+    RecyclerView actorList, reviewList;
     TmdbApi api;
 
     private Movie currentMovie = null;
@@ -61,6 +61,7 @@ public class MediaOverview extends AppCompatActivity {
         overviewText = findViewById(R.id.overview);
         releaseDateText = findViewById(R.id.release_date);
         ratingText = findViewById(R.id.rating_text);
+        genreText = findViewById(R.id.genre_text);
         actorList = findViewById(R.id.actor_list);
         trailerContainer = findViewById(R.id.trailer_container);
         webViewTrailer = findViewById(R.id.webview_trailer);
@@ -237,6 +238,18 @@ public class MediaOverview extends AppCompatActivity {
                     ratingText.setText(String.format("%.1f/10", movie.getRating()));
                     currentMovie = movie;
 
+                    if (movie.getGenres() != null && !movie.getGenres().isEmpty()) {
+                        StringBuilder genreBuilder = new StringBuilder();
+                        for (Genre genre : movie.getGenres()) {
+                            genreBuilder.append(genre.getName()).append(", ");
+                        }
+
+                        String genreTextFinal = genreBuilder.substring(0, genreBuilder.length() - 2);
+                        genreText.setText(genreTextFinal);
+                    } else {
+                        genreText.setText("N/A");
+                    }
+
                     String url = "https://image.tmdb.org/t/p/w780" + movie.getPoster();
                     Glide.with(MediaOverview.this).load(url).into(posterImage);
                 }
@@ -262,6 +275,18 @@ public class MediaOverview extends AppCompatActivity {
                     releaseDateText.setText("Release: " + tvShow.getReleaseDate());
                     ratingText.setText(String.format("%.1f/10", tvShow.getRating()));
                     currentTvShow = tvShow;
+
+                    if (tvShow.getGenres() != null && !tvShow.getGenres().isEmpty()) {
+                        StringBuilder genreBuilder = new StringBuilder();
+                        for (Genre genre : tvShow.getGenres()) {
+                            genreBuilder.append(genre.getName()).append(", ");
+                        }
+
+                        String genreTextFinal = genreBuilder.substring(0, genreBuilder.length() - 2);
+                        genreText.setText(genreTextFinal);
+                    } else {
+                        genreText.setText("N/A");
+                    }
 
                     String url = "https://image.tmdb.org/t/p/w780" + tvShow.getPoster();
                     Glide.with(MediaOverview.this).load(url).into(posterImage);

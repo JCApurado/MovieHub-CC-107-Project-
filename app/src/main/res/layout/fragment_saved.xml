@@ -62,8 +62,8 @@
                 android:layout_height="wrap_content"
                 android:text="WILL WATCH"
                 android:textColor="@android:color/white"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textSize="20sp"
+                android:fontFamily="@font/gantariregular"/>
 
             <TextView
                 android:id="@+id/label_movies"
@@ -72,7 +72,8 @@
                 android:layout_marginTop="8dp"
                 android:text="Movies"
                 android:textColor="@android:color/white"
-                android:textSize="16sp" />
+                android:textSize="16sp"
+                android:fontFamily="@font/gantariregular" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/willwatch_movie"
@@ -87,7 +88,8 @@
                 android:layout_marginTop="16dp"
                 android:text="Shows"
                 android:textColor="@android:color/white"
-                android:textSize="16sp" />
+                android:textSize="16sp"
+                android:fontFamily="@font/gantariregular" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/willwatch_show"

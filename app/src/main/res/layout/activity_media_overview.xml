@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/darkgrey"
+    android:background="#141414"
     tools:context=".MediaOverview">
 
     <RelativeLayout
@@ -30,14 +30,18 @@
             android:layout_marginStart="8dp"
             android:background="@drawable/border"
             android:iconifiedByDefault="false"
-            android:queryHint="Search" />
+            android:queryHint="Search"
+            android:textStyle="bold"
+            android:fontFamily="@font/gantari"/>
 
     </RelativeLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@id/top_bar">
+        android:layout_below="@id/top_bar"
+        android:paddingBottom="90dp"
+        android:clipToPadding="false">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -62,7 +66,9 @@
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
+                android:layout_marginTop="16dp"
+                android:background="#080808"
+                android:padding="25dp">
 
                 <androidx.cardview.widget.CardView
                     android:id="@+id/poster_card"
@@ -95,20 +101,23 @@
                         android:text="TITLE"
                         android:textColor="@android:color/white"
                         android:textSize="24sp"
-                        android:textStyle="bold" />
+                        android:fontFamily="@font/gantariregular"/>
 
                     <TextView
                         android:id="@+id/release_date"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Year of Release"
-                        android:textColor="@android:color/darker_gray" />
+                        android:textColor="#808080"
+                        android:fontFamily="@font/gantariregular"/>
 
                     <TextView
+                        android:id="@+id/genre_text"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Genre"
-                        android:textColor="@android:color/darker_gray" />
+                        android:textColor="#808080"
+                        android:fontFamily="@font/gantariregular"/>
 
                 </LinearLayout>
 
@@ -120,22 +129,22 @@
                 android:layout_marginTop="16dp"
                 android:text="Plot Summary"
                 android:textColor="@android:color/white"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textSize="20sp"
+                android:fontFamily="@font/gantariregular" />
 
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                app:cardBackgroundColor="@color/black"
+                app:cardBackgroundColor="#080808"
                 app:cardCornerRadius="8dp">
 
                 <TextView
                     android:id="@+id/overview"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_width="360dp"
+                    android:layout_height="wrap_content"
                     android:layout_margin="10dp"
-                    />
+                    android:fontFamily="@font/gantariregular" />
 
             </androidx.cardview.widget.CardView>
 
@@ -146,8 +155,8 @@
                 android:layout_marginTop="16dp"
                 android:text="Actors"
                 android:textColor="@android:color/white"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textSize="20sp"
+                android:fontFamily="@font/gantariregular"/>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/actor_list"
@@ -163,14 +172,15 @@
                 android:layout_marginTop="16dp"
                 android:text="Ratings"
                 android:textColor="@android:color/white"
-                android:textSize="18sp"
+                android:textSize="20sp"
+                android:fontFamily="@font/gantariregular"
                 android:textStyle="bold" />
 
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                app:cardBackgroundColor="#1C1C1E"
+                app:cardBackgroundColor="#080808"
                 app:cardCornerRadius="8dp">
 
                 <androidx.constraintlayout.widget.ConstraintLayout
@@ -187,6 +197,7 @@
                         android:textColor="@android:color/white"
                         android:textSize="36sp"
                         android:textStyle="bold"
+                        android:fontFamily="@font/gantari"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
@@ -216,8 +227,8 @@
                 android:layout_marginTop="16dp"
                 android:text="Reviews"
                 android:textColor="@android:color/white"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textSize="20sp"
+                android:fontFamily="@font/gantariregular" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/review_list"
@@ -226,24 +237,34 @@
                 android:layout_marginTop="16dp"/>
 
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="50dp">
 
-                <Button
-                    android:id="@+id/btn_will_watch"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:backgroundTint="#CCCCCC"
-                    android:text="WILL WATCH"
-                    android:textColor="#000000" />
-            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/floating_button_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:layout_marginBottom="40dp"
+        android:elevation="10dp">
+
+        <Button
+            android:id="@+id/btn_will_watch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#808080"
+            android:text="WILL WATCH"
+            android:textColor="#000000"
+            android:textSize="17sp"
+            android:fontFamily="@font/gantariregular"
+            android:textStyle="bold"
+            android:shadowRadius="3"/>
+
+
+    </LinearLayout>
 
 </RelativeLayout>
