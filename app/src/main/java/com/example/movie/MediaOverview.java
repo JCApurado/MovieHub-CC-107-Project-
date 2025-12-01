@@ -1,7 +1,12 @@
 package com.example.movie;
 
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -13,35 +18,42 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.bumptech.glide.Glide;
 
 import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-public class MovieOverview extends AppCompatActivity {
+public class MediaOverview extends AppCompatActivity {
 
     private WebView webViewTrailer;
     private View trailerContainer;
 
     ImageView backArrow, posterImage;
     TextView titleText, overviewText, releaseDateText, ratingText;
-    RecyclerView actorList;
+    RecyclerView actorList, reviewList;;
     TmdbApi api;
 
     private Movie currentMovie = null;
     private TvShow currentTvShow = null;
 
+    private ConnectivityManager connectivityManager;
+    private ConnectivityManager.NetworkCallback networkCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_movie_overview);
+        setContentView(R.layout.activity_media_overview);
+
+        // Setup real-time internet listener
+        setupInstantInternetListener();
 
         // === FIND VIEWS ===
         posterImage = findViewById(R.id.poster_image);
@@ -53,12 +65,14 @@ public class MovieOverview extends AppCompatActivity {
         trailerContainer = findViewById(R.id.trailer_container);
         webViewTrailer = findViewById(R.id.webview_trailer);
         backArrow = findViewById(R.id.back_arrow);
+        reviewList = findViewById(R.id.review_list);
+
 
         Button btnWillWatch = findViewById(R.id.btn_will_watch);
 
         backArrow.setOnClickListener(v -> finish());
 
-        // TRAILER ALWAYS VISIBLE — YOU ASKED FOR THIS
+        // TRAILER VISIBLE
         trailerContainer.setVisibility(View.VISIBLE);
 
         setupWebView();
@@ -67,9 +81,7 @@ public class MovieOverview extends AppCompatActivity {
         int movieId = getIntent().getIntExtra("movie_id", -1);
         int tvId = getIntent().getIntExtra("tv_id", -1);
 
-
-
-        // Load poster from intent
+        // Load poster
         if (posterPath != null) {
             Glide.with(this)
                     .load("https://image.tmdb.org/t/p/w500" + posterPath)
@@ -78,18 +90,21 @@ public class MovieOverview extends AppCompatActivity {
         }
 
         actorList.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+        reviewList.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));
+
 
         if (movieId != -1) {
             fetchMovieDetails(movieId);
             fetchMovieCredits(movieId);
             fetchMovieTrailer(movieId);
+            fetchMovieReviews(movieId);
         } else if (tvId != -1) {
             fetchTVDetails(tvId);
             fetchTVCredits(tvId);
             fetchTVTrailer(tvId);
+            fetchTvReviews(tvId);
+            fetchTvReviews(tvId);
         }
-
-
 
         DatabaseHelper db = new DatabaseHelper(this);
         SharedPreferences prefs = getSharedPreferences("user_prefs", MODE_PRIVATE);
@@ -102,27 +117,24 @@ public class MovieOverview extends AppCompatActivity {
             });
         }
 
-        // Initial button state
         if (!isGuest) {
             updateWillWatchButton(btnWillWatch, db, username, movieId, tvId);
 
             btnWillWatch.setOnClickListener(v -> {
                 String title = titleText.getText().toString();
                 String type;
-                boolean isAdult = false; // default
+                boolean isAdult = false;
 
-                // Determine type
                 if (movieId > 0) {
                     type = "movie";
-                    isAdult = currentMovie != null && currentMovie.isAdult(); // from TMDB response
+                    isAdult = currentMovie != null && currentMovie.isAdult();
                 } else if (tvId > 0) {
                     type = "tv";
-                    isAdult = currentTvShow != null && currentTvShow.isAdult(); // from TMDB response
+                    isAdult = currentTvShow != null && currentTvShow.isAdult();
                 } else {
                     type = "unknown";
                 }
 
-                // If already saved → REMOVE IT
                 if (db.isAlreadySaved(username, movieId, tvId)) {
                     boolean removed = db.removeFromWillWatch(username, movieId, tvId);
                     if (removed) {
@@ -134,7 +146,6 @@ public class MovieOverview extends AppCompatActivity {
                     return;
                 }
 
-                // If NOT saved → ADD IT
                 boolean added = db.addToWillWatch(username, movieId, tvId, title, posterPath, type, isAdult);
                 if (added) {
                     Toast.makeText(this, "Added to Will Watch!", Toast.LENGTH_SHORT).show();
@@ -144,10 +155,6 @@ public class MovieOverview extends AppCompatActivity {
                 }
             });
         }
-
-
-
-
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -173,6 +180,48 @@ public class MovieOverview extends AppCompatActivity {
         }
     }
 
+    // ==================== INTERNET DETECTION ====================
+
+    private void setupInstantInternetListener() {
+        connectivityManager = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (connectivityManager == null) return;
+
+        NetworkRequest networkRequest = new NetworkRequest.Builder().build();
+
+        networkCallback = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onLost(Network network) {
+                runOnUiThread(() -> {
+                    startActivity(new Intent(MediaOverview.this, NoInternetActivity.class));
+                    finish();
+                });
+            }
+        };
+
+        connectivityManager.registerNetworkCallback(networkRequest, networkCallback);
+    }
+
+    private boolean isInternetAvailable() {
+        if (connectivityManager == null) return false;
+
+        NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(connectivityManager.getActiveNetwork());
+        return capabilities != null &&
+                (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET));
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (webViewTrailer != null) {
+            webViewTrailer.destroy();
+        }
+        if (connectivityManager != null && networkCallback != null) {
+            connectivityManager.unregisterNetworkCallback(networkCallback);
+        }
+        super.onDestroy();
+    }
+
 
     // ==================== MOVIE DETAILS ====================
     private void fetchMovieDetails(int movieId) {
@@ -189,7 +238,7 @@ public class MovieOverview extends AppCompatActivity {
                     currentMovie = movie;
 
                     String url = "https://image.tmdb.org/t/p/w780" + movie.getPoster();
-                    Glide.with(MovieOverview.this).load(url).into(posterImage);
+                    Glide.with(MediaOverview.this).load(url).into(posterImage);
                 }
             }
 
@@ -215,7 +264,7 @@ public class MovieOverview extends AppCompatActivity {
                     currentTvShow = tvShow;
 
                     String url = "https://image.tmdb.org/t/p/w780" + tvShow.getPoster();
-                    Glide.with(MovieOverview.this).load(url).into(posterImage);
+                    Glide.with(MediaOverview.this).load(url).into(posterImage);
                 }
             }
 
@@ -232,7 +281,7 @@ public class MovieOverview extends AppCompatActivity {
             @Override
             public void onResponse(Call<Cast> call, Response<Cast> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    actorList.setAdapter(new ActorAdapter(MovieOverview.this, response.body().getCast()));
+                    actorList.setAdapter(new ActorAdapter(MediaOverview.this, response.body().getCast()));
                 }
             }
             @Override public void onFailure(Call<Cast> call, Throwable t) {}
@@ -244,7 +293,7 @@ public class MovieOverview extends AppCompatActivity {
             @Override
             public void onResponse(Call<Cast> call, Response<Cast> response) {
                 if (response.isSuccessful() && response.body() != null) {
-                    actorList.setAdapter(new ActorAdapter(MovieOverview.this, response.body().getCast()));
+                    actorList.setAdapter(new ActorAdapter(MediaOverview.this, response.body().getCast()));
                 }
             }
             @Override public void onFailure(Call<Cast> call, Throwable t) {}
@@ -324,13 +373,45 @@ public class MovieOverview extends AppCompatActivity {
         Log.d("TRAILER", "No trailer found — showing clean placeholder");
     }
 
-    // ==================== LIFECYCLE ====================
+    // ==================== REVIEWS ====================
 
-    @Override
-    protected void onDestroy() {
-        if (webViewTrailer != null) {
-            webViewTrailer.destroy();
-        }
-        super.onDestroy();
+    private void fetchMovieReviews(int movieId) {
+        api.getMovieReviews(movieId, Constants.TMDB_API_KEY)
+                .enqueue(new Callback<Review>() {
+                    @Override
+                    public void onResponse(Call<Review> call, Response<Review> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            reviewList.setAdapter(
+                                    new ReviewAdapter(response.body().getResults())
+                            );
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<Review> call, Throwable t) {
+                        Log.e("REVIEWS", "Failed to load movie reviews");
+                    }
+                });
     }
+
+    private void fetchTvReviews(int tvId) {
+        api.getTvReviews(tvId, Constants.TMDB_API_KEY)
+                .enqueue(new Callback<Review>() {
+                    @Override
+                    public void onResponse(Call<Review> call, Response<Review> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            reviewList.setAdapter(
+                                    new ReviewAdapter(response.body().getResults())
+                            );
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<Review> call, Throwable t) {
+                        Log.e("REVIEWS", "Failed to load tv reviews");
+                    }
+                });
+    }
+
+
 }

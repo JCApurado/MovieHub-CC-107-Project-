@@ -53,7 +53,7 @@ public class TvShowAdapter extends RecyclerView.Adapter<TvShowAdapter.ViewHolder
         // holder.textTitle.setText(movie.getNameOrTitle());
 
         holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(context, MovieOverview.class);
+            Intent intent = new Intent(context, MediaOverview.class);
             intent.putExtra("tv_id", tv.getId());
             intent.putExtra("poster_path", tv.getPoster());
             intent.putExtra("title", tv.getName());
