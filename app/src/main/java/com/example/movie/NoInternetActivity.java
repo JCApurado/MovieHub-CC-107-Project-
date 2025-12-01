@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,7 +21,7 @@ public class NoInternetActivity extends AppCompatActivity {
 
         btnRetry.setOnClickListener(v -> {
             if (isInternetAvailable()) {
-                startActivity(new Intent(NoInternetActivity.this, BottomnavigationActivity.class));
+                startActivity(new Intent(NoInternetActivity.this, BottomNavigationActivity.class));
                 finish();
             }
         });

@@ -21,16 +21,17 @@
             android:src="@android:drawable/ic_media_previous"
             app:tint="@android:color/white" />
 
-        <TextView
-            android:id="@+id/query_text_view"
+        <SearchView
+            android:id="@+id/search_view_activity"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_toEndOf="@+id/back_arrow"
             android:layout_centerVertical="true"
             android:layout_marginStart="8dp"
-            android:textColor="@android:color/white"
-            android:textSize="18sp"
-            tools:text="Results for: query"/>
+            android:iconifiedByDefault="false"
+            android:background="@drawable/border"
+            android:queryHint="Search for a movie or TV show..."
+            android:theme="@style/ThemeOverlay.AppCompat.Dark" />
 
     </RelativeLayout>
 
@@ -57,7 +58,7 @@
                 android:id="@+id/no_movies_textview"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="No movies found. Here are some trending movies:"
+                android:text="No movies found."
                 android:textColor="@android:color/white"
                 android:visibility="gone"
                 android:layout_marginTop="8dp" />
@@ -81,7 +82,7 @@
                 android:id="@+id/no_shows_textview"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="No shows found. Here are some trending shows:"
+                android:text="No shows found."
                 android:textColor="@android:color/white"
                 android:visibility="gone"
                 android:layout_marginTop="8dp" />

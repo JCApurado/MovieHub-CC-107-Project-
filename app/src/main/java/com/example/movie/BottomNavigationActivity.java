@@ -3,9 +3,7 @@ package com.example.movie;
 import android.content.Intent;
 import android.net.ConnectivityManager;
 import android.net.Network;
-import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
-import android.os.Build;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,7 +11,7 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-public class BottomnavigationActivity extends AppCompatActivity {
+public class BottomNavigationActivity extends AppCompatActivity {
 
     private ConnectivityManager connectivityManager;
     private ConnectivityManager.NetworkCallback networkCallback;
@@ -75,7 +73,7 @@ public class BottomnavigationActivity extends AppCompatActivity {
             @Override
             public void onLost(Network network) {
                 runOnUiThread(() -> {
-                    startActivity(new Intent(BottomnavigationActivity.this, NoInternetActivity.class));
+                    startActivity(new Intent(BottomNavigationActivity.this, NoInternetActivity.class));
                     finish(); // prevents back navigation
                 });
             }

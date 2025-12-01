@@ -4,7 +4,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -12,7 +18,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.util.Log;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.SearchView;
 import android.widget.TextView;
+
+import com.example.movie.R;
 
 import java.util.HashMap;
 import java.util.List;
@@ -24,13 +33,11 @@ import retrofit2.Response;
 
 public class SearchActivity extends AppCompatActivity {
 
-
     private static final String TAG = "SearchActivity";
 
     private RecyclerView recyclerViewMovies;
     private RecyclerView recyclerViewShows;
     private TmdbApi apiService;
-    private String query;
 
     private boolean includeAdult = false;
 
@@ -40,24 +47,27 @@ public class SearchActivity extends AppCompatActivity {
     private DatabaseHelper myDb;
     private String username;
 
+    private SearchView searchView;
+    private Handler handler = new Handler(Looper.getMainLooper());
+    private Runnable searchRunnable;
+
+    private ConnectivityManager connectivityManager;
+    private ConnectivityManager.NetworkCallback networkCallback;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_search);
 
-
         recyclerViewMovies = findViewById(R.id.movies_recycler_view);
         recyclerViewShows = findViewById(R.id.shows_recycler_view);
-        TextView queryTextView = findViewById(R.id.query_text_view);
         noMoviesTextView = findViewById(R.id.no_movies_textview);
         noShowsTextView = findViewById(R.id.no_shows_textview);
         ImageView backArrow = findViewById(R.id.back_arrow);
+        searchView = findViewById(R.id.search_view_activity);
 
         recyclerViewMovies.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         recyclerViewShows.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
-
-        query = getIntent().getStringExtra("query");
-        queryTextView.setText("Results for: " + query);
 
         apiService = RetrofitClient.getClient().create(TmdbApi.class);
         myDb = new DatabaseHelper(this);
@@ -68,14 +78,80 @@ public class SearchActivity extends AppCompatActivity {
         loadAdultContentSetting();
 
         backArrow.setOnClickListener(v -> finish());
+
+        String initialQuery = getIntent().getStringExtra("query");
+        if (initialQuery != null && !initialQuery.isEmpty()) {
+            searchView.setQuery(initialQuery, false); // Set text without submitting
+            searchMovies(initialQuery);
+            searchShows(initialQuery);
+        }
+
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                return false;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                if (searchRunnable != null) {
+                    handler.removeCallbacks(searchRunnable);
+                }
+                searchRunnable = () -> {
+                    if (newText.isEmpty()) {
+                        recyclerViewMovies.setAdapter(null);
+                        recyclerViewShows.setAdapter(null);
+                        noMoviesTextView.setVisibility(View.GONE);
+                        noShowsTextView.setVisibility(View.GONE);
+                    } else {
+                        searchMovies(newText);
+                        searchShows(newText);
+                    }
+                };
+                handler.postDelayed(searchRunnable, 300); // 300ms delay
+                return true;
+            }
+        });
+    }
+
+    private void setupInstantInternetListener() {
+        connectivityManager = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (connectivityManager == null) return;
+
+        NetworkRequest networkRequest = new NetworkRequest.Builder().build();
+
+        networkCallback = new ConnectivityManager.NetworkCallback() {
+            @Override
+            public void onLost(Network network) {
+                runOnUiThread(() -> {
+                    startActivity(new Intent(SearchActivity.this, NoInternetActivity.class));
+                    finish();
+                });
+            }
+        };
+
+        connectivityManager.registerNetworkCallback(networkRequest, networkCallback);
+    }
+
+    private boolean isInternetAvailable() {
+        if (connectivityManager == null) return false;
+
+        NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(connectivityManager.getActiveNetwork());
+        return capabilities != null &&
+                (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
+                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
+                        capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET));
     }
 
     @Override
-    public void onResume() {
-        super.onResume();
-        searchMovies();
-        searchShows();
+    protected void onDestroy() {
+        super.onDestroy();
+        if (connectivityManager != null && networkCallback != null) {
+            connectivityManager.unregisterNetworkCallback(networkCallback);
+        }
     }
+
+    // ------------------ Original Methods Below ------------------
 
     private void loadAdultContentSetting() {
         if (username != null) {
@@ -94,15 +170,10 @@ public class SearchActivity extends AppCompatActivity {
         }
     }
 
-    private void searchMovies() {
+    private void searchMovies(String query) {
         Map<String, String> options = new HashMap<>();
         options.put("api_key", Constants.TMDB_API_KEY);
         options.put("include_adult", String.valueOf(includeAdult));
-
-        if (!includeAdult) {
-            options.put("certification_country", "US");
-            options.put("certification.lte", "PG-13");
-        }
 
         apiService.searchMovies(options, query)
                 .enqueue(new Callback<Movie>() {
@@ -112,41 +183,35 @@ public class SearchActivity extends AppCompatActivity {
                             List<Movie> movies = response.body().results;
                             recyclerViewMovies.setAdapter(
                                     new MovieAdapter(SearchActivity.this, movies, movie -> {
-
                                         saveToRecentlyViewed(
                                                 String.valueOf(movie.id),
                                                 movie.title,
-                                                movie.poster_path,"movie"
+                                                movie.poster_path, "movie"
                                         );
                                     })
                             );
-
                             noMoviesTextView.setVisibility(View.GONE);
+                            recyclerViewMovies.setVisibility(View.VISIBLE);
                         } else {
-                            recyclerViewMovies.setVisibility(View.GONE);
+                            recyclerViewMovies.setAdapter(null);
                             noMoviesTextView.setVisibility(View.VISIBLE);
-                            loadTrendingMovies();
+                            recyclerViewMovies.setVisibility(View.GONE);
                         }
                     }
 
                     @Override
                     public void onFailure(Call<Movie> call, Throwable t) {
-                        recyclerViewMovies.setVisibility(View.GONE);
+                        recyclerViewMovies.setAdapter(null);
                         noMoviesTextView.setVisibility(View.VISIBLE);
-                        loadTrendingMovies();
+                        recyclerViewMovies.setVisibility(View.GONE);
                     }
                 });
     }
 
-    private void searchShows() {
+    private void searchShows(String query) {
         Map<String, String> options = new HashMap<>();
         options.put("api_key", Constants.TMDB_API_KEY);
         options.put("include_adult", String.valueOf(includeAdult));
-
-        if (!includeAdult) {
-            options.put("certification_country", "US");
-            options.put("certification.lte", "PG-13");
-        }
 
         apiService.searchShows(options, query)
                 .enqueue(new Callback<TvShow>() {
@@ -156,7 +221,6 @@ public class SearchActivity extends AppCompatActivity {
                             List<TvShow> shows = response.body().results;
                             recyclerViewShows.setAdapter(
                                     new TvShowAdapter(SearchActivity.this, shows, show -> {
-
                                         saveToRecentlyViewed(
                                                 String.valueOf(show.id),
                                                 show.name,
@@ -165,109 +229,29 @@ public class SearchActivity extends AppCompatActivity {
                                         );
                                     })
                             );
-
                             noShowsTextView.setVisibility(View.GONE);
+                            recyclerViewShows.setVisibility(View.VISIBLE);
                         } else {
-                            recyclerViewShows.setVisibility(View.GONE);
+                            recyclerViewShows.setAdapter(null);
                             noShowsTextView.setVisibility(View.VISIBLE);
-                            loadTrendingShows();
+                            recyclerViewShows.setVisibility(View.GONE);
                         }
                     }
 
                     @Override
                     public void onFailure(Call<TvShow> call, Throwable t) {
-                        recyclerViewShows.setVisibility(View.GONE);
+                        recyclerViewShows.setAdapter(null);
                         noShowsTextView.setVisibility(View.VISIBLE);
-                        loadTrendingShows();
+                        recyclerViewShows.setVisibility(View.GONE);
                     }
-                });
-    }
-
-    private void loadTrendingMovies() {
-        Map<String, String> options = new HashMap<>();
-        options.put("api_key", Constants.TMDB_API_KEY);
-        options.put("sort_by", "popularity.desc");
-        options.put("include_adult", String.valueOf(includeAdult));
-
-        if (!includeAdult) {
-            options.put("certification_country", "US");
-            options.put("certification.lte", "PG-13");
-        }
-
-        apiService.getTrendingMovies(options)
-                .enqueue(new Callback<Movie>() {
-                    @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
-                        if (response.isSuccessful()) {
-                            List<Movie> movies = response.body().results;
-                            recyclerViewMovies.setAdapter(
-                                    new MovieAdapter(SearchActivity.this, movies, movie -> {
-
-                                        saveToRecentlyViewed(
-                                                String.valueOf(movie.id),
-                                                movie.title,
-                                                movie.poster_path,
-                                                "movie"
-                                        );
-                                    })
-                            );
-
-                            recyclerViewMovies.setVisibility(View.VISIBLE);
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(Call<Movie> call, Throwable t) { }
-                });
-    }
-
-    private void loadTrendingShows() {
-        Map<String, String> options = new HashMap<>();
-        options.put("api_key", Constants.TMDB_API_KEY);
-        options.put("sort_by", "popularity.desc");
-        options.put("include_adult", String.valueOf(includeAdult));
-
-        if (!includeAdult) {
-            options.put("certification_country", "US");
-            options.put("certification.lte", "PG-13");
-        }
-
-        apiService.getTrendingShows(options)
-                .enqueue(new Callback<TvShow>() {
-                    @Override
-                    public void onResponse(Call<TvShow> call, Response<TvShow> response) {
-                        if (response.isSuccessful()) {
-                            List<TvShow> shows = response.body().results;
-                            recyclerViewShows.setAdapter(
-                                    new TvShowAdapter(SearchActivity.this, shows, show -> {
-
-                                        saveToRecentlyViewed(
-                                                String.valueOf(show.id),
-                                                show.name,
-                                                show.poster_path,
-                                                "tv"
-                                        );
-                                    })
-                            );
-
-                            recyclerViewShows.setVisibility(View.VISIBLE);
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(Call<TvShow> call, Throwable t) { }
                 });
     }
 
     private void saveToRecentlyViewed(String id, String title, String poster, String type) {
         SharedPreferences prefs = getSharedPreferences("recent_views", Context.MODE_PRIVATE);
-
         long timestamp = System.currentTimeMillis();
-
         SharedPreferences.Editor editor = prefs.edit();
         editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type);
         editor.apply();
     }
-
-
 }
