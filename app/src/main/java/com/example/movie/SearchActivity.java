@@ -1,6 +1,7 @@
 package com.example.movie;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.ConnectivityManager;
@@ -49,6 +50,9 @@ public class SearchActivity extends AppCompatActivity {
     private SearchView searchView;
     private Handler handler = new Handler(Looper.getMainLooper());
     private Runnable searchRunnable;
+
+    private ConnectivityManager connectivityManager;
+    private ConnectivityManager.NetworkCallback networkCallback;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

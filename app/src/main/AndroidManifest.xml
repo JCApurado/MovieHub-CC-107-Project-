@@ -36,7 +36,7 @@
             android:name=".MovieAccSelect"
             android:exported="false" />
         <activity
-            android:name=".BottomnavigationActivity"
+            android:name=".BottomNavigationActivity"
             android:exported="false" />
         <activity
             android:name=".Login"

@@ -25,7 +25,7 @@ public class Login extends AppCompatActivity {
 
         SharedPreferences sharedPreferences = getSharedPreferences("user_prefs", MODE_PRIVATE);
         if (sharedPreferences.contains("username")) {
-            Intent intent = new Intent(Login.this, BottomnavigationActivity.class);
+            Intent intent = new Intent(Login.this, BottomNavigationActivity.class);
             intent.putExtra("load_home_fragment", true);
             startActivity(intent);
             finish();
@@ -58,7 +58,7 @@ public class Login extends AppCompatActivity {
                         editor.putString("username", username);
                         editor.apply();
 
-                        Intent intent = new Intent(Login.this, BottomnavigationActivity.class);
+                        Intent intent = new Intent(Login.this, BottomNavigationActivity.class);
                         intent.putExtra("load_home_fragment", true);
                         startActivity(intent);
                         finish();
@@ -80,7 +80,7 @@ public class Login extends AppCompatActivity {
         buttonGuest.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(Login.this, BottomnavigationActivity.class);
+                Intent intent = new Intent(Login.this, BottomNavigationActivity.class);
                 intent.putExtra("load_home_fragment", true);
                 startActivity(intent);
                 finish();

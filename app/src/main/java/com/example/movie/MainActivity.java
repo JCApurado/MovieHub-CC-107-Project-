@@ -6,7 +6,6 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.widget.LinearLayout;
@@ -47,7 +46,7 @@ public class MainActivity extends AppCompatActivity {
             Intent intent;
             if (username != null && !username.equals("guest")) {
                 // Logged in → go to BottomNavigation
-                intent = new Intent(MainActivity.this, BottomnavigationActivity.class);
+                intent = new Intent(MainActivity.this, BottomNavigationActivity.class);
                 intent.putExtra("load_home_fragment", true);
             } else {
                 // Not logged in → go to Login
