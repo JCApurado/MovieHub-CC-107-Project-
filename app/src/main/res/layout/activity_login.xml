@@ -46,6 +46,7 @@
         android:hint="USERNAME"
         android:inputType="text"
         android:paddingLeft="20dp"
+        android:textSize="15sp"
         android:textStyle="bold"
         android:fontFamily="@font/gantariregular"
         android:textColorHint="@color/grey"
@@ -65,32 +66,42 @@
         android:hint="PASSWORD"
         android:inputType="textPassword"
         android:paddingLeft="20dp"
-        android:textColorHint="@color/grey"
-        android:textColor="@color/black"
+        android:textSize="15sp"
         android:textStyle="bold"
         android:fontFamily="@font/gantariregular"
+        android:textColorHint="@color/grey"
+        android:textColor="@color/black"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.521" />
 
-    <Button
-        android:id="@+id/buttonLogin"
+    <androidx.cardview.widget.CardView
+        android:id="@+id/buttonCard"
         android:layout_width="190dp"
         android:layout_height="wrap_content"
+        app:cardCornerRadius="8dp"
         android:backgroundTint="@color/black"
-        android:text="LOGIN"
-        android:textColor="#808080"
-        android:textSize="20dp"
-        android:textStyle="bold"
-        android:fontFamily="@font/gantariregular"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.66" />
+        app:layout_constraintVertical_bias="0.66" >
+
+        <Button
+            android:id="@+id/buttonLogin"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:backgroundTint="@color/black"
+            android:text="LOGIN"
+            android:textColor="#808080"
+            android:textSize="20dp"
+            android:textStyle="bold"
+            android:fontFamily="@font/gantariregular"/>
+
+    </androidx.cardview.widget.CardView>
 
     <Button
         android:id="@+id/buttonCreateAccount"
@@ -105,7 +116,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/buttonLogin"
+        app:layout_constraintTop_toBottomOf="@+id/buttonCard"
         app:layout_constraintVertical_bias="0.627" />
 
     <Button

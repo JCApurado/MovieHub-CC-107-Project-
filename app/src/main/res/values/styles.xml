@@ -14,4 +14,13 @@
         <item name="android:background">#000000</item>
         <item name="android:scaleType">centerCrop</item>
     </style>
+
+
+
+    <style name="BottomNavText" parent="TextAppearance.AppCompat.Caption">
+        <item name="android:fontFamily">@font/gantariregular</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+
 </resources>

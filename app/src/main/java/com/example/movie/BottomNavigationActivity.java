@@ -21,6 +21,8 @@ public class BottomNavigationActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+
+
         setupInstantInternetListener();
 
         setContentView(R.layout.activity_bottomnavigation);
