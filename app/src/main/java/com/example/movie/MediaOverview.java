@@ -22,6 +22,8 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -73,6 +75,15 @@ public class MediaOverview extends AppCompatActivity {
         searchView = findViewById(R.id.search_view_overview);
 
         Button btnWillWatch = findViewById(R.id.btn_will_watch);
+        View floatingButtonContainer = findViewById(R.id.floating_button_container);
+
+        ViewCompat.setOnApplyWindowInsetsListener(floatingButtonContainer, (v, insets) -> {
+            int bottomInset = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), bottomInset + 16); // optional extra 16dp for spacing
+            return insets;
+        });
+
+
 
         backArrow.setOnClickListener(v -> finish());
 

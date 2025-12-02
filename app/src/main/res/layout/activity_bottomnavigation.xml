@@ -5,9 +5,11 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#141414"
     tools:context=".BottomNavigationActivity">
 
     <FrameLayout
+        android:layout_marginTop="25dp"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:id="@+id/frame_container"
@@ -16,7 +18,7 @@
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
-        android:layout_height="70dp"
+        android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:background="@color/black"
         app:itemIconTint="@drawable/bottom_nav_icon_selector"
