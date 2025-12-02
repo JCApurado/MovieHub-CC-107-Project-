@@ -14,8 +14,12 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.SearchView;
+import android.widget.TextView;
+
+import com.bumptech.glide.Glide;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,6 +33,8 @@ import retrofit2.Response;
 
 public class HomeFragment extends Fragment {
 
+    private android.os.Handler upcomingHandler = new android.os.Handler();
+    private Runnable upcomingRunnable;
     RecyclerView recyclerRecent, recyclerTrendingMovies, recyclerTrendingShows;
     TmdbApi apiService;
     SearchView searchView;
@@ -36,6 +42,10 @@ public class HomeFragment extends Fragment {
     private boolean includeAdult = false;
     private DatabaseHelper myDb;
     private String username;
+
+    ImageView trailerImage, posterImage;
+    TextView upcomingTitle, upcomingYear, upcomingGenre, upcomingRating, trailerText;
+
 
 
     LinearLayout recentlyViewed;
@@ -47,6 +57,16 @@ public class HomeFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
+
+
+        trailerImage = view.findViewById(R.id.trailer_image);
+        posterImage = view.findViewById(R.id.poster);
+
+        upcomingTitle = view.findViewById(R.id.upcoming_title);
+        upcomingYear = view.findViewById(R.id.upcoming_year);
+        upcomingGenre = view.findViewById(R.id.upcoming_genre);
+        upcomingRating = view.findViewById(R.id.upcoming_rating_tmdb);
+        trailerText = view.findViewById(R.id.trailer_text);
 
 
         recyclerRecent = view.findViewById(R.id.recycler_recent);
@@ -112,7 +132,15 @@ public class HomeFragment extends Fragment {
         loadTrendingMovies();
         loadTrendingShows();
         loadRecentlyViewed();
+        startUpcomingAutoChange();
     }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        stopUpcomingAutoChange();
+    }
+
 
 
 
@@ -294,6 +322,291 @@ public class HomeFragment extends Fragment {
             recentlyViewed.setVisibility(View.VISIBLE);
         }
     }
+
+    private void startUpcomingAutoChange() {
+        upcomingRunnable = new Runnable() {
+            @Override
+            public void run() {
+                loadRandomUpcoming();
+                upcomingHandler.postDelayed(this, 5000);
+            }
+        };
+
+        upcomingHandler.post(upcomingRunnable); // Start immediately
+    }
+
+    private void stopUpcomingAutoChange() {
+        if (upcomingHandler != null && upcomingRunnable != null) {
+            upcomingHandler.removeCallbacks(upcomingRunnable);
+        }
+    }
+
+
+
+    private void loadRandomUpcoming() {
+        boolean pickMovie = Math.random() < 0.5;
+
+        if (pickMovie) {
+            apiService.getUpcomingMovies(Constants.TMDB_API_KEY)
+                    .enqueue(new Callback<Movie>() {
+                        @Override
+                        public void onResponse(Call<Movie> call, Response<Movie> response) {
+                            if (response.isSuccessful()) {
+                                List<Movie> list = response.body().results;
+                                Movie item = list.get((int)(Math.random() * list.size()));
+                                displayUpcomingMovie(item);
+                            }
+                        }
+                        @Override public void onFailure(Call<Movie> call, Throwable t) { }
+                    });
+        } else {
+            apiService.getUpcomingShows(Constants.TMDB_API_KEY)
+                    .enqueue(new Callback<TvShow>() {
+                        @Override
+                        public void onResponse(Call<TvShow> call, Response<TvShow> response) {
+                            if (response.isSuccessful()) {
+                                List<TvShow> list = response.body().results;
+                                TvShow item = list.get((int)(Math.random() * list.size()));
+                                displayUpcomingShow(item);
+                            }
+                        }
+                        @Override public void onFailure(Call<TvShow> call, Throwable t) { }
+                    });
+        }
+    }
+
+    private void displayUpcomingMovie(Movie movie) {
+        if (!isAdded()) return;
+
+        Glide.with(requireContext())
+                .load("https://image.tmdb.org/t/p/w500" + movie.poster_path)
+                .into(posterImage);
+
+
+        Glide.with(requireContext()).clear(trailerImage);
+        trailerImage.setImageDrawable(null);
+
+        apiService.getMovieDetails(movie.id, Constants.TMDB_API_KEY)
+                .enqueue(new Callback<Movie>() {
+                    @Override
+                    public void onResponse(Call<Movie> call, Response<Movie> response) {
+
+                        if (response.isSuccessful() && response.body() != null) {
+
+                            Movie movieDetails = response.body();
+
+                            upcomingTitle.setText(movieDetails.getTitle());
+                            upcomingYear.setText(movieDetails.getReleaseDate());
+                            upcomingRating.setText(String.format("%.1f/10", movieDetails.getRating()));
+
+                            if (movieDetails.getGenres() != null &&
+                                    !movieDetails.getGenres().isEmpty()) {
+
+                                StringBuilder genreBuilder = new StringBuilder();
+
+                                for (Genre genre : movieDetails.getGenres()) {
+                                    genreBuilder.append(genre.getName()).append(", ");
+                                }
+
+                                String genreTextFinal =
+                                        genreBuilder.substring(0, genreBuilder.length() - 2);
+
+                                upcomingGenre.setText(genreTextFinal);
+
+                            } else {
+                                upcomingGenre.setText("N/A");
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<Movie> call, Throwable t) {
+                        upcomingGenre.setText("N/A");
+                    }
+                });
+
+        apiService.getMovieVideos(movie.id, Constants.TMDB_API_KEY)
+                .enqueue(new Callback<Video>() {
+                    @Override
+                    public void onResponse(Call<Video> call, Response<Video> response) {
+                        if (!isAdded()) return;
+
+                        String key = null;
+
+                        if (response.isSuccessful() &&
+                                response.body() != null &&
+                                response.body().getResults() != null &&
+                                !response.body().getResults().isEmpty()) {
+
+                            for (Video.VideoResult video : response.body().getResults()) {
+                                if ("YouTube".equalsIgnoreCase(video.getSite()) &&
+                                        "Trailer".equalsIgnoreCase(video.getType())) {
+
+                                    key = video.getKey();
+                                    break;
+                                }
+                            }
+
+                            if (key != null) {
+                                String thumbUrl = "https://img.youtube.com/vi/" + key + "/hqdefault.jpg";
+
+                                Glide.with(requireContext())
+                                        .load(thumbUrl)
+                                        .into(trailerImage);
+
+                                trailerText.setVisibility(View.GONE);
+                            } else {
+                                trailerText.bringToFront();
+                                trailerText.setVisibility(View.VISIBLE);
+                                trailerImage.setImageDrawable(null);
+                            }
+
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<Video> call, Throwable t) {
+                        Log.e(TAG, "Trailer load failed", t);
+                        if (!isAdded()) return;
+                        trailerText.bringToFront();
+                        trailerText.setVisibility(View.VISIBLE);
+                        trailerImage.setImageDrawable(null);
+                    }
+                });
+
+        // Open MediaOverview when clicking poster or trailer
+        View.OnClickListener openMediaOverview = v -> {
+            Intent intent = new Intent(getContext(), MediaOverview.class);
+            intent.putExtra("movie_id", movie.id);
+            intent.putExtra("poster_path", movie.poster_path);
+            intent.putExtra("title", movie.title);
+            startActivity(intent);
+        };
+
+        posterImage.setOnClickListener(openMediaOverview);
+        trailerImage.setOnClickListener(openMediaOverview);
+
+    }
+
+
+    private void displayUpcomingShow(TvShow tv) {
+        if (!isAdded()) return;
+
+        // ✅ Load Poster with Glide
+        Glide.with(requireContext())
+                .load("https://image.tmdb.org/t/p/w500" + tv.poster_path)
+                .into(posterImage);
+
+
+        Glide.with(requireContext()).clear(trailerImage);
+        trailerImage.setImageDrawable(null);
+
+
+        apiService.getTvDetails(tv.id, Constants.TMDB_API_KEY)
+                .enqueue(new Callback<TvShow>() {
+                    @Override
+                    public void onResponse(Call<TvShow> call, Response<TvShow> response) {
+
+                        if (response.isSuccessful() && response.body() != null) {
+
+                            TvShow tvDetails = response.body();
+
+                            upcomingTitle.setText(tv.getName());
+                            upcomingYear.setText(tv.getReleaseDate());
+                            upcomingRating.setText(String.format("%.1f/10", tv.getRating()));
+
+                            if (tvDetails.getGenres() != null &&
+                                    !tvDetails.getGenres().isEmpty()) {
+
+                                StringBuilder genreBuilder = new StringBuilder();
+
+                                for (Genre genre : tvDetails.getGenres()) {
+                                    genreBuilder.append(genre.getName()).append(", ");
+                                }
+
+                                String genreTextFinal =
+                                        genreBuilder.substring(0, genreBuilder.length() - 2);
+
+                                upcomingGenre.setText(genreTextFinal);
+
+                            } else {
+                                upcomingGenre.setText("N/A");
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<TvShow> call, Throwable t) {
+                        upcomingGenre.setText("N/A");
+                    }
+                });
+
+        apiService.getTvVideos(tv.id, Constants.TMDB_API_KEY)
+                .enqueue(new Callback<Video>() {
+                    @Override
+                    public void onResponse(Call<Video> call, Response<Video> response) {
+                        if (!isAdded()) return;
+
+                        String key = null;
+
+                        if (response.isSuccessful() &&
+                                response.body() != null &&
+                                response.body().getResults() != null &&
+                                !response.body().getResults().isEmpty()) {
+
+
+
+                            for (Video.VideoResult video : response.body().getResults()) {
+                                if ("YouTube".equalsIgnoreCase(video.getSite()) &&
+                                        "Trailer".equalsIgnoreCase(video.getType())) {
+
+                                    key = video.getKey();
+                                    break;
+                                }
+                            }
+
+                            if (key != null) {
+                                String thumbUrl = "https://img.youtube.com/vi/" + key + "/hqdefault.jpg";
+
+                                Glide.with(requireContext())
+                                        .load(thumbUrl)
+                                        .into(trailerImage);
+
+                                trailerText.setVisibility(View.GONE);
+                            } else {
+                                trailerText.bringToFront();
+                                trailerText.setVisibility(View.VISIBLE);
+                                trailerImage.setImageDrawable(null);
+                            }
+
+
+                        }
+                    }
+                    @Override
+                    public void onFailure(Call<Video> call, Throwable t) {
+                        Log.e(TAG, "Trailer load failed", t);
+                        if (!isAdded()) return;
+                        trailerText.bringToFront();
+                        trailerText.setVisibility(View.VISIBLE);
+                        trailerImage.setImageDrawable(null);
+                    }
+                });
+
+        // Open MediaOverview when clicking poster or trailer
+        View.OnClickListener openMediaOverview = v -> {
+            Intent intent = new Intent(getContext(), MediaOverview.class);
+            intent.putExtra("tv_id", tv.id);
+            intent.putExtra("poster_path", tv.poster_path);
+            intent.putExtra("title", tv.getName());
+            startActivity(intent);
+        };
+
+        posterImage.setOnClickListener(openMediaOverview);
+        trailerImage.setOnClickListener(openMediaOverview);
+
+    }
+
+
+
 
 
 

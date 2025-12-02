@@ -49,6 +49,8 @@ public class TvShowAdapter extends RecyclerView.Adapter<TvShowAdapter.ViewHolder
                 .placeholder(R.drawable.placeholder)  // Optional placeholder
                 .into(holder.imageView);
 
+
+
         // If your poster_item layout has a title text, enable below:
         // holder.textTitle.setText(movie.getNameOrTitle());
 
