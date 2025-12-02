@@ -106,7 +106,7 @@ public class HomeFragment extends Fragment {
 
         btnClearRecent.setOnClickListener(v -> {
             androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                    .setTitle("Clear Recently Viewed")
+                    .setTitle("CLEAR RECENTLY VIEWED")
                     .setMessage("Are you sure you want to clear your viewing history?")
                     .setPositiveButton("YES", (dialogInterface, which) -> {
                         SharedPreferences prefs = requireContext()
