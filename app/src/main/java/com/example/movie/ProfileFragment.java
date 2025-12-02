@@ -191,15 +191,26 @@ public class ProfileFragment extends Fragment {
 
     private void saveChanges(String username) {
         if (username != null) {
+            // Check if any EditText is empty
+            if (textViewName.getText().toString().trim().isEmpty() ||
+                    textViewBirthday.getText().toString().trim().isEmpty() ||
+                    textViewEmail.getText().toString().trim().isEmpty() ||
+                    textViewPhone.getText().toString().trim().isEmpty()) {
+
+                Toast.makeText(getContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            // Show confirmation dialog
             androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                     .setTitle("Save Changes")
                     .setMessage("Do you want to save the changes to your account?")
                     .setPositiveButton("SAVE", (dialogInterface, which) -> {
                         ContentValues contentValues = new ContentValues();
-                        contentValues.put(DatabaseHelper.COL_NAME, textViewName.getText().toString());
-                        contentValues.put(DatabaseHelper.COL_BIRTHDAY, textViewBirthday.getText().toString());
-                        contentValues.put(DatabaseHelper.COL_EMAIL, textViewEmail.getText().toString());
-                        contentValues.put(DatabaseHelper.COL_PHONE, textViewPhone.getText().toString());
+                        contentValues.put(DatabaseHelper.COL_NAME, textViewName.getText().toString().trim());
+                        contentValues.put(DatabaseHelper.COL_BIRTHDAY, textViewBirthday.getText().toString().trim());
+                        contentValues.put(DatabaseHelper.COL_EMAIL, textViewEmail.getText().toString().trim());
+                        contentValues.put(DatabaseHelper.COL_PHONE, textViewPhone.getText().toString().trim());
                         contentValues.put(DatabaseHelper.COL_ADULT_CONTENT, switchAdultContent.isChecked() ? 1 : 0);
                         Log.d(TAG, "Saving changes for user: " + username + ", Adult Content: " + switchAdultContent.isChecked());
 
@@ -212,6 +223,7 @@ public class ProfileFragment extends Fragment {
             styleAlertDialog(dialog);
         }
     }
+
 
     private void styleAlertDialog(androidx.appcompat.app.AlertDialog dialog) {
         // Set dialog background
