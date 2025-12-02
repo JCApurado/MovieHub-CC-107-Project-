@@ -4,25 +4,32 @@
     android:layout_height="match_parent"
     android:gravity="center"
     android:orientation="vertical"
+    android:background="#141414"
     android:padding="24dp">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="No Internet Connection"
+        android:text="NO INTERNET CONNECTION"
         android:textSize="20sp"
-        android:textStyle="bold"
+        android:textColor="@color/white"
+        android:fontFamily="@font/gantariregular"
         android:layout_marginBottom="16dp"/>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Please check your connection and try again."
+        android:textColor="@color/grey"
+        android:fontFamily="@font/gantariregular"
         android:layout_marginBottom="20dp"/>
 
     <Button
         android:id="@+id/btnRetry"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Retry"/>
+        android:backgroundTint="@color/black"
+        android:textColor="@color/grey"
+        android:fontFamily="@font/gantariregular"
+        android:text="RETRY"/>
 </LinearLayout>
