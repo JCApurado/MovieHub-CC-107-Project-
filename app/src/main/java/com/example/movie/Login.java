@@ -43,50 +43,41 @@ public class Login extends AppCompatActivity {
         buttonCreateAccount = findViewById(R.id.buttonCreateAccount);
         buttonGuest = findViewById(R.id.buttonGuest);
 
-        buttonLogin.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                String username = editTextUsername.getText().toString();
-                String password = editTextPassword.getText().toString();
+        buttonLogin.setOnClickListener(v -> {
+            String username = editTextUsername.getText().toString();
+            String password = editTextPassword.getText().toString();
 
-                if (username.isEmpty() || password.isEmpty()) {
-                    Toast.makeText(Login.this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
+            if (username.isEmpty() || password.isEmpty()) {
+                Toast.makeText(Login.this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
+            } else {
+                if (checkUser(username, password)) {
+                    Toast.makeText(Login.this, "Login Successful", Toast.LENGTH_SHORT).show();
+
+                    SharedPreferences sharedPreferences1 = getSharedPreferences("user_prefs", MODE_PRIVATE);
+                    SharedPreferences.Editor editor = sharedPreferences1.edit();
+                    editor.putString("username", username);
+                    editor.apply();
+
+                    Intent intent = new Intent(Login.this, BottomNavigationActivity.class);
+                    intent.putExtra("load_home_fragment", true);
+                    startActivity(intent);
+                    finish();
                 } else {
-                    if (checkUser(username, password)) {
-                        Toast.makeText(Login.this, "Login Successful", Toast.LENGTH_SHORT).show();
-
-                        SharedPreferences sharedPreferences = getSharedPreferences("user_prefs", MODE_PRIVATE);
-                        SharedPreferences.Editor editor = sharedPreferences.edit();
-                        editor.putString("username", username);
-                        editor.apply();
-
-                        Intent intent = new Intent(Login.this, BottomNavigationActivity.class);
-                        intent.putExtra("load_home_fragment", true);
-                        startActivity(intent);
-                        finish();
-                    } else {
-                        Toast.makeText(Login.this, "Invalid Username or Password", Toast.LENGTH_SHORT).show();
-                    }
+                    Toast.makeText(Login.this, "Invalid Username or Password", Toast.LENGTH_SHORT).show();
                 }
             }
         });
 
-        buttonCreateAccount.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(Login.this, CreateAcc.class);
-                startActivity(intent);
-            }
+        buttonCreateAccount.setOnClickListener(v -> {
+            Intent intent = new Intent(Login.this, CreateAcc.class);
+            startActivity(intent);
         });
 
-        buttonGuest.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent intent = new Intent(Login.this, BottomNavigationActivity.class);
-                intent.putExtra("load_home_fragment", true);
-                startActivity(intent);
-                finish();
-            }
+        buttonGuest.setOnClickListener(v -> {
+            Intent intent = new Intent(Login.this, BottomNavigationActivity.class);
+            intent.putExtra("load_home_fragment", true);
+            startActivity(intent);
+            finish();
         });
     }
 

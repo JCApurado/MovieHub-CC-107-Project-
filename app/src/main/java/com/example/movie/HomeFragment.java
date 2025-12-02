@@ -1,5 +1,6 @@
 package com.example.movie;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.Context;
@@ -10,6 +11,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.Log;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -38,7 +40,7 @@ import retrofit2.Response;
 
 public class HomeFragment extends Fragment {
 
-    private android.os.Handler upcomingHandler = new android.os.Handler();
+    private final android.os.Handler upcomingHandler = new android.os.Handler();
     private Runnable upcomingRunnable;
     RecyclerView recyclerRecent, recyclerTrendingMovies, recyclerTrendingShows;
     TmdbApi apiService;
@@ -130,7 +132,7 @@ public class HomeFragment extends Fragment {
             }
 
             // Set custom font for title and message
-            TextView title = dialog.findViewById(requireContext().getResources().getIdentifier("alertTitle", "id", "android"));
+            @SuppressLint("DiscouragedApi") TextView title = dialog.findViewById(requireContext().getResources().getIdentifier("alertTitle", "id", "android"));
             TextView message = dialog.findViewById(android.R.id.message);
             if (title != null) title.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantariregular));
             if (message != null) message.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantariregular));
@@ -148,7 +150,7 @@ public class HomeFragment extends Fragment {
             }
         });
 
-        SharedPreferences sp = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        SharedPreferences sp = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         username = sp.getString("username", null);
 
         return view;
@@ -207,10 +209,11 @@ public class HomeFragment extends Fragment {
         }
 
         apiService.getTrendingMovies(options)
-                .enqueue(new Callback<Movie>() {
+                .enqueue(new Callback<>() {
                     @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
+                    public void onResponse(@NonNull Call<Movie> call, @NonNull Response<Movie> response) {
                         if (response.isSuccessful()) {
+                            assert response.body() != null;
                             List<Movie> movies = response.body().results;
                             if (!includeAdult) {
                                 movies = movies.stream().filter(show -> !show.isAdult()).collect(Collectors.toList());
@@ -222,7 +225,8 @@ public class HomeFragment extends Fragment {
                                                 String.valueOf(movie.id),
                                                 movie.title,
                                                 movie.poster_path,
-                                                "movie"
+                                                "movie",
+                                                movie.isAdult()
                                         );
 
                                         loadRecentlyViewed();
@@ -233,7 +237,8 @@ public class HomeFragment extends Fragment {
                     }
 
                     @Override
-                    public void onFailure(Call<Movie> call, Throwable t) { }
+                    public void onFailure(@NonNull Call<Movie> call, @NonNull Throwable t) {
+                    }
                 });
     }
 
@@ -248,10 +253,11 @@ public class HomeFragment extends Fragment {
         }
 
         apiService.getTrendingShows(options)
-                .enqueue(new Callback<TvShow>() {
+                .enqueue(new Callback<>() {
                     @Override
-                    public void onResponse(Call<TvShow> call, Response<TvShow> response) {
+                    public void onResponse(@NonNull Call<TvShow> call, @NonNull Response<TvShow> response) {
                         if (response.isSuccessful()) {
+                            assert response.body() != null;
                             List<TvShow> shows = response.body().results;
                             if (!includeAdult) {
                                 shows = shows.stream().filter(show -> !show.isAdult()).collect(Collectors.toList());
@@ -263,7 +269,8 @@ public class HomeFragment extends Fragment {
                                                 String.valueOf(show.id),
                                                 show.name,
                                                 show.poster_path,
-                                                "show"
+                                                "show",
+                                                show.isAdult()
                                         );
 
                                         loadRecentlyViewed();
@@ -273,7 +280,7 @@ public class HomeFragment extends Fragment {
                     }
 
                     @Override
-                    public void onFailure(Call<TvShow> call, Throwable t) {
+                    public void onFailure(@NonNull Call<TvShow> call, @NonNull Throwable t) {
                         Log.e(TAG, "Failed to load trending shows", t);
                     }
                 });
@@ -281,23 +288,33 @@ public class HomeFragment extends Fragment {
 
 
     // Update this method signature and implementation
-    private void saveToRecentlyViewed(String id, String title, String poster, String type) {
+    private void saveToRecentlyViewed(String id, String title, String poster, String type, boolean isAdult) {
         SharedPreferences prefs = requireContext()
-                .getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+                .getSharedPreferences(getRecentPrefsName(), Context.MODE_PRIVATE);
 
         long timestamp = System.currentTimeMillis();
 
         SharedPreferences.Editor editor = prefs.edit();
-        // Format: Title | Poster | Timestamp | Type
-        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type);
+        // Format: Title | Poster | Timestamp | Type | Adult
+        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type + "|" + isAdult);
         editor.apply();
     }
+
+    private String getRecentPrefsName() {
+        if (username != null && !username.isEmpty()) {
+            return "recent_views_" + username;  // ✅ per-account
+        } else {
+            return "recent_views_guest";        // ✅ guest history
+        }
+    }
+
+
 
 
     private void loadRecentlyViewed() {
 
         SharedPreferences prefs = requireContext()
-                .getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+                .getSharedPreferences(getRecentPrefsName(), Context.MODE_PRIVATE);
 
         Map<String, ?> all = prefs.getAll();
         List<RecentlyViewedItem> recentList = new ArrayList<>();
@@ -306,7 +323,12 @@ public class HomeFragment extends Fragment {
             String value = entry.getValue().toString();
             String[] data = value.split("\\|");
 
-            if (data.length < 4) continue; // Safety
+            if (data.length < 5) continue; // Safety
+
+
+            boolean isAdult = Boolean.parseBoolean(data[4]);
+
+            if (!includeAdult && isAdult) continue;
 
             RecentlyViewedItem item = new RecentlyViewedItem();
             item.id = Integer.parseInt(entry.getKey());
@@ -319,9 +341,8 @@ public class HomeFragment extends Fragment {
         }
 
         // ✅ Sort by newest first
-        java.util.Collections.sort(recentList, (a, b) ->
-                Long.compare(b.timestamp, a.timestamp)
-        );
+        recentList.sort((a, b) ->
+                Long.compare(b.timestamp, a.timestamp));
 
         RecentlyViewedAdapter adapter = new RecentlyViewedAdapter(
                 getContext(),
@@ -365,7 +386,7 @@ public class HomeFragment extends Fragment {
     }
 
     private void stopUpcomingAutoChange() {
-        if (upcomingHandler != null && upcomingRunnable != null) {
+        if (upcomingRunnable != null) {
             upcomingHandler.removeCallbacks(upcomingRunnable);
         }
     }
@@ -377,29 +398,37 @@ public class HomeFragment extends Fragment {
 
         if (pickMovie) {
             apiService.getUpcomingMovies(Constants.TMDB_API_KEY)
-                    .enqueue(new Callback<Movie>() {
+                    .enqueue(new Callback<>() {
                         @Override
-                        public void onResponse(Call<Movie> call, Response<Movie> response) {
+                        public void onResponse(@NonNull Call<Movie> call, @NonNull Response<Movie> response) {
                             if (response.isSuccessful()) {
+                                assert response.body() != null;
                                 List<Movie> list = response.body().results;
-                                Movie item = list.get((int)(Math.random() * list.size()));
+                                Movie item = list.get((int) (Math.random() * list.size()));
                                 displayUpcomingMovie(item);
                             }
                         }
-                        @Override public void onFailure(Call<Movie> call, Throwable t) { }
+
+                        @Override
+                        public void onFailure(@NonNull Call<Movie> call, @NonNull Throwable t) {
+                        }
                     });
         } else {
             apiService.getUpcomingShows(Constants.TMDB_API_KEY)
-                    .enqueue(new Callback<TvShow>() {
+                    .enqueue(new Callback<>() {
                         @Override
-                        public void onResponse(Call<TvShow> call, Response<TvShow> response) {
+                        public void onResponse(@NonNull Call<TvShow> call, @NonNull Response<TvShow> response) {
                             if (response.isSuccessful()) {
+                                assert response.body() != null;
                                 List<TvShow> list = response.body().results;
-                                TvShow item = list.get((int)(Math.random() * list.size()));
+                                TvShow item = list.get((int) (Math.random() * list.size()));
                                 displayUpcomingShow(item);
                             }
                         }
-                        @Override public void onFailure(Call<TvShow> call, Throwable t) { }
+
+                        @Override
+                        public void onFailure(@NonNull Call<TvShow> call, @NonNull Throwable t) {
+                        }
                     });
         }
     }
@@ -416,9 +445,10 @@ public class HomeFragment extends Fragment {
         trailerImage.setImageDrawable(null);
 
         apiService.getMovieDetails(movie.id, Constants.TMDB_API_KEY)
-                .enqueue(new Callback<Movie>() {
+                .enqueue(new Callback<>() {
+                    @SuppressLint("DefaultLocale")
                     @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
+                    public void onResponse(@NonNull Call<Movie> call, @NonNull Response<Movie> response) {
 
                         if (response.isSuccessful() && response.body() != null) {
 
@@ -449,15 +479,15 @@ public class HomeFragment extends Fragment {
                     }
 
                     @Override
-                    public void onFailure(Call<Movie> call, Throwable t) {
+                    public void onFailure(@NonNull Call<Movie> call, @NonNull Throwable t) {
                         upcomingGenre.setText("N/A");
                     }
                 });
 
         apiService.getMovieVideos(movie.id, Constants.TMDB_API_KEY)
-                .enqueue(new Callback<Video>() {
+                .enqueue(new Callback<>() {
                     @Override
-                    public void onResponse(Call<Video> call, Response<Video> response) {
+                    public void onResponse(@NonNull Call<Video> call, @NonNull Response<Video> response) {
                         if (!isAdded()) return;
 
                         String key = null;
@@ -492,8 +522,9 @@ public class HomeFragment extends Fragment {
 
                         }
                     }
+
                     @Override
-                    public void onFailure(Call<Video> call, Throwable t) {
+                    public void onFailure(@NonNull Call<Video> call, @NonNull Throwable t) {
                         Log.e(TAG, "Trailer load failed", t);
                         if (!isAdded()) return;
                         trailerText.bringToFront();
@@ -531,9 +562,10 @@ public class HomeFragment extends Fragment {
 
 
         apiService.getTvDetails(tv.id, Constants.TMDB_API_KEY)
-                .enqueue(new Callback<TvShow>() {
+                .enqueue(new Callback<>() {
+                    @SuppressLint("DefaultLocale")
                     @Override
-                    public void onResponse(Call<TvShow> call, Response<TvShow> response) {
+                    public void onResponse(@NonNull Call<TvShow> call, @NonNull Response<TvShow> response) {
 
                         if (response.isSuccessful() && response.body() != null) {
 
@@ -564,15 +596,15 @@ public class HomeFragment extends Fragment {
                     }
 
                     @Override
-                    public void onFailure(Call<TvShow> call, Throwable t) {
+                    public void onFailure(@NonNull Call<TvShow> call, @NonNull Throwable t) {
                         upcomingGenre.setText("N/A");
                     }
                 });
 
         apiService.getTvVideos(tv.id, Constants.TMDB_API_KEY)
-                .enqueue(new Callback<Video>() {
+                .enqueue(new Callback<>() {
                     @Override
-                    public void onResponse(Call<Video> call, Response<Video> response) {
+                    public void onResponse(@NonNull Call<Video> call, @NonNull Response<Video> response) {
                         if (!isAdded()) return;
 
                         String key = null;
@@ -581,7 +613,6 @@ public class HomeFragment extends Fragment {
                                 response.body() != null &&
                                 response.body().getResults() != null &&
                                 !response.body().getResults().isEmpty()) {
-
 
 
                             for (Video.VideoResult video : response.body().getResults()) {
@@ -610,8 +641,9 @@ public class HomeFragment extends Fragment {
 
                         }
                     }
+
                     @Override
-                    public void onFailure(Call<Video> call, Throwable t) {
+                    public void onFailure(@NonNull Call<Video> call, @NonNull Throwable t) {
                         Log.e(TAG, "Trailer load failed", t);
                         if (!isAdded()) return;
                         trailerText.bringToFront();

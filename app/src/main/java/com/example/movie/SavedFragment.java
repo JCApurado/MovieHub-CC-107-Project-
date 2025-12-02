@@ -113,7 +113,7 @@ public class SavedFragment extends Fragment {
         );
     }
 
-    private ArrayList<Movie> movieList = new ArrayList<>();
+    private final ArrayList<Movie> movieList = new ArrayList<>();
     private void loadWillWatchMovies() {
         movieList.clear();
 
@@ -142,20 +142,18 @@ public class SavedFragment extends Fragment {
         }
 
         recyclerWillWatchMovies.setAdapter(
-                new MovieAdapter(getContext(), movieList, movie -> {
-
-                    saveToRecentlyViewed(
-                            String.valueOf(movie.id),
-                            movie.title,
-                            movie.poster_path,
-                            "movie"
-                    );
-                })
+                new MovieAdapter(getContext(), movieList, movie -> saveToRecentlyViewed(
+                        String.valueOf(movie.id),
+                        movie.title,
+                        movie.poster_path,
+                        "movie",
+                        movie.isAdult()
+                ))
         );
 
     }
 
-    private ArrayList<TvShow> showList = new ArrayList<>();
+    private final ArrayList<TvShow> showList = new ArrayList<>();
     private void loadWillWatchShows() {
         showList.clear();
 
@@ -184,15 +182,13 @@ public class SavedFragment extends Fragment {
         }
 
         recyclerWillWatchShows.setAdapter(
-                new TvShowAdapter(getContext(), showList, show -> {
-
-                    saveToRecentlyViewed(
-                            String.valueOf(show.id),
-                            show.name,
-                            show.poster_path,
-                            "tv"
-                    );
-                })
+                new TvShowAdapter(getContext(), showList, show -> saveToRecentlyViewed(
+                        String.valueOf(show.id),
+                        show.name,
+                        show.poster_path,
+                        "tv",
+                        show.isAdult()
+                ))
         );
 
     }
@@ -215,14 +211,23 @@ public class SavedFragment extends Fragment {
         }
     }
 
-    private void saveToRecentlyViewed(String id, String title, String poster, String type) {
+    private void saveToRecentlyViewed(String id, String title, String poster, String type, boolean isAdult) {
         SharedPreferences prefs = requireContext()
-                .getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+                .getSharedPreferences(getRecentPrefsName(), Context.MODE_PRIVATE);
 
         long timestamp = System.currentTimeMillis(); // used ONLY for sorting
 
         SharedPreferences.Editor editor = prefs.edit();
-        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type);
+        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type + "|" + isAdult);
         editor.apply();
+    }
+
+
+    private String getRecentPrefsName() {
+        if (username != null && !username.isEmpty()) {
+            return "recent_views_" + username;  // ✅ per-account
+        } else {
+            return "recent_views_guest";        // ✅ guest history
+        }
     }
 }

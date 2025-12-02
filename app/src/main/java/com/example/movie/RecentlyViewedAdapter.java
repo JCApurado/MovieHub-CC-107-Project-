@@ -15,9 +15,9 @@ import java.util.List;
 
 public class RecentlyViewedAdapter extends RecyclerView.Adapter<RecentlyViewedAdapter.ViewHolder> {
 
-    private Context context;
-    private List<RecentlyViewedItem> list;
-    private OnItemClickListener listener;
+    private final Context context;
+    private final List<RecentlyViewedItem> list;
+    private final OnItemClickListener listener;
 
     public interface OnItemClickListener {
         void onItemClick(RecentlyViewedItem item);

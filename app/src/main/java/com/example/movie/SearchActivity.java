@@ -8,14 +8,13 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
-import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -24,8 +23,6 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.SearchView;
 import android.widget.TextView;
-
-import com.example.movie.R;
 
 import java.util.HashMap;
 import java.util.List;
@@ -51,8 +48,7 @@ public class SearchActivity extends AppCompatActivity {
     private DatabaseHelper myDb;
     private String username;
 
-    private SearchView searchView;
-    private Handler handler = new Handler(Looper.getMainLooper());
+    private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable searchRunnable;
 
     private ConnectivityManager connectivityManager;
@@ -65,16 +61,12 @@ public class SearchActivity extends AppCompatActivity {
         setContentView(R.layout.activity_search);
 
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            getWindow().setStatusBarColor(ContextCompat.getColor(this, R.color.black));
-        }
-
         recyclerViewMovies = findViewById(R.id.movies_recycler_view);
         recyclerViewShows = findViewById(R.id.shows_recycler_view);
         noMoviesTextView = findViewById(R.id.no_movies_textview);
         noShowsTextView = findViewById(R.id.no_shows_textview);
         ImageView backArrow = findViewById(R.id.back_arrow);
-        searchView = findViewById(R.id.search_view_activity);
+        SearchView searchView = findViewById(R.id.search_view_activity);
 
         recyclerViewMovies.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         recyclerViewShows.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
@@ -132,7 +124,7 @@ public class SearchActivity extends AppCompatActivity {
 
         networkCallback = new ConnectivityManager.NetworkCallback() {
             @Override
-            public void onLost(Network network) {
+            public void onLost(@NonNull Network network) {
                 runOnUiThread(() -> {
                     startActivity(new Intent(SearchActivity.this, NoInternetActivity.class));
                     finish();
@@ -186,19 +178,18 @@ public class SearchActivity extends AppCompatActivity {
         options.put("include_adult", String.valueOf(includeAdult));
 
         apiService.searchMovies(options, query)
-                .enqueue(new Callback<Movie>() {
+                .enqueue(new Callback<>() {
                     @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
+                    public void onResponse(@NonNull Call<Movie> call, @NonNull Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null && response.body().results != null && !response.body().results.isEmpty()) {
                             List<Movie> movies = response.body().results;
                             recyclerViewMovies.setAdapter(
-                                    new MovieAdapter(SearchActivity.this, movies, movie -> {
-                                        saveToRecentlyViewed(
-                                                String.valueOf(movie.id),
-                                                movie.title,
-                                                movie.poster_path, "movie"
-                                        );
-                                    })
+                                    new MovieAdapter(SearchActivity.this, movies, movie -> saveToRecentlyViewed(
+                                            String.valueOf(movie.id),
+                                            movie.title,
+                                            movie.poster_path, "movie",
+                                            movie.isAdult()
+                                    ))
                             );
                             noMoviesTextView.setVisibility(View.GONE);
                             recyclerViewMovies.setVisibility(View.VISIBLE);
@@ -210,7 +201,7 @@ public class SearchActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onFailure(Call<Movie> call, Throwable t) {
+                    public void onFailure(@NonNull Call<Movie> call, @NonNull Throwable t) {
                         recyclerViewMovies.setAdapter(null);
                         noMoviesTextView.setVisibility(View.VISIBLE);
                         recyclerViewMovies.setVisibility(View.GONE);
@@ -224,20 +215,19 @@ public class SearchActivity extends AppCompatActivity {
         options.put("include_adult", String.valueOf(includeAdult));
 
         apiService.searchShows(options, query)
-                .enqueue(new Callback<TvShow>() {
+                .enqueue(new Callback<>() {
                     @Override
-                    public void onResponse(Call<TvShow> call, Response<TvShow> response) {
+                    public void onResponse(@NonNull Call<TvShow> call, @NonNull Response<TvShow> response) {
                         if (response.isSuccessful() && response.body() != null && response.body().results != null && !response.body().results.isEmpty()) {
                             List<TvShow> shows = response.body().results;
                             recyclerViewShows.setAdapter(
-                                    new TvShowAdapter(SearchActivity.this, shows, show -> {
-                                        saveToRecentlyViewed(
-                                                String.valueOf(show.id),
-                                                show.name,
-                                                show.poster_path,
-                                                "tv"
-                                        );
-                                    })
+                                    new TvShowAdapter(SearchActivity.this, shows, show -> saveToRecentlyViewed(
+                                            String.valueOf(show.id),
+                                            show.name,
+                                            show.poster_path,
+                                            "tv",
+                                            show.isAdult()
+                                    ))
                             );
                             noShowsTextView.setVisibility(View.GONE);
                             recyclerViewShows.setVisibility(View.VISIBLE);
@@ -249,7 +239,7 @@ public class SearchActivity extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onFailure(Call<TvShow> call, Throwable t) {
+                    public void onFailure(@NonNull Call<TvShow> call, @NonNull Throwable t) {
                         recyclerViewShows.setAdapter(null);
                         noShowsTextView.setVisibility(View.VISIBLE);
                         recyclerViewShows.setVisibility(View.GONE);
@@ -257,11 +247,19 @@ public class SearchActivity extends AppCompatActivity {
                 });
     }
 
-    private void saveToRecentlyViewed(String id, String title, String poster, String type) {
-        SharedPreferences prefs = getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+    private void saveToRecentlyViewed(String id, String title, String poster, String type, boolean isAdult) {
+        SharedPreferences prefs = getSharedPreferences(getRecentPrefsName(), Context.MODE_PRIVATE);
         long timestamp = System.currentTimeMillis();
         SharedPreferences.Editor editor = prefs.edit();
-        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type);
+        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type + "|" + isAdult);
         editor.apply();
+    }
+
+    private String getRecentPrefsName() {
+        if (username != null && !username.isEmpty()) {
+            return "recent_views_" + username;  // ✅ per-account
+        } else {
+            return "recent_views_guest";        // ✅ guest history
+        }
     }
 }

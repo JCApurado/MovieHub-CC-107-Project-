@@ -21,6 +21,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -36,7 +37,6 @@ import retrofit2.Response;
 public class MediaOverview extends AppCompatActivity {
 
     private WebView webViewTrailer;
-    private View trailerContainer;
 
     ImageView backArrow, posterImage;
     TextView titleText, overviewText, releaseDateText, ratingText, genreText;
@@ -51,6 +51,7 @@ public class MediaOverview extends AppCompatActivity {
     private ConnectivityManager connectivityManager;
     private ConnectivityManager.NetworkCallback networkCallback;
 
+    @SuppressLint("SetTextI18n")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -68,7 +69,7 @@ public class MediaOverview extends AppCompatActivity {
         ratingText = findViewById(R.id.rating_text);
         genreText = findViewById(R.id.genre_text);
         actorList = findViewById(R.id.actor_list);
-        trailerContainer = findViewById(R.id.trailer_container);
+        View trailerContainer = findViewById(R.id.trailer_container);
         webViewTrailer = findViewById(R.id.webview_trailer);
         backArrow = findViewById(R.id.back_arrow);
         reviewList = findViewById(R.id.review_list);
@@ -143,9 +144,7 @@ public class MediaOverview extends AppCompatActivity {
         boolean isGuest = username.equals("guest");
 
         if (isGuest) {
-            btnWillWatch.setOnClickListener(v -> {
-                Toast.makeText(this, "Please login to save movie", Toast.LENGTH_SHORT).show();
-            });
+            btnWillWatch.setOnClickListener(v -> Toast.makeText(this, "Please login to save movie", Toast.LENGTH_SHORT).show());
         }
 
         if (!isGuest) {
@@ -203,6 +202,7 @@ public class MediaOverview extends AppCompatActivity {
         webViewTrailer.setWebChromeClient(new WebChromeClient());
     }
 
+    @SuppressLint("SetTextI18n")
     private void updateWillWatchButton(Button btn, DatabaseHelper db, String username, int movieId, int tvId) {
         if (db.isAlreadySaved(username, movieId, tvId)) {
             btn.setText("WON'T WATCH");
@@ -221,7 +221,7 @@ public class MediaOverview extends AppCompatActivity {
 
         networkCallback = new ConnectivityManager.NetworkCallback() {
             @Override
-            public void onLost(Network network) {
+            public void onLost(@NonNull Network network) {
                 runOnUiThread(() -> {
                     startActivity(new Intent(MediaOverview.this, NoInternetActivity.class));
                     finish();
@@ -257,9 +257,10 @@ public class MediaOverview extends AppCompatActivity {
     // ==================== MOVIE DETAILS ====================
     private void fetchMovieDetails(int movieId) {
         api = RetrofitClient.getClient().create(TmdbApi.class);
-        api.getMovieDetails(movieId, Constants.TMDB_API_KEY).enqueue(new Callback<Movie>() {
+        api.getMovieDetails(movieId, Constants.TMDB_API_KEY).enqueue(new Callback<>() {
+            @SuppressLint({"SetTextI18n", "DefaultLocale"})
             @Override
-            public void onResponse(Call<Movie> call, Response<Movie> response) {
+            public void onResponse(@NonNull Call<Movie> call, @NonNull Response<Movie> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     Movie movie = response.body();
                     titleText.setText(movie.getTitle());
@@ -285,8 +286,9 @@ public class MediaOverview extends AppCompatActivity {
                 }
             }
 
+            @SuppressLint("SetTextI18n")
             @Override
-            public void onFailure(Call<Movie> call, Throwable t) {
+            public void onFailure(@NonNull Call<Movie> call, @NonNull Throwable t) {
                 overviewText.setText("Failed to load movie details.");
             }
         });
@@ -295,9 +297,10 @@ public class MediaOverview extends AppCompatActivity {
     // ==================== TV DETAILS ====================
     private void fetchTVDetails(int tvId) {
         api = RetrofitClient.getClient().create(TmdbApi.class);
-        api.getTvDetails(tvId, Constants.TMDB_API_KEY).enqueue(new Callback<TvShow>() {
+        api.getTvDetails(tvId, Constants.TMDB_API_KEY).enqueue(new Callback<>() {
+            @SuppressLint({"SetTextI18n", "DefaultLocale"})
             @Override
-            public void onResponse(Call<TvShow> call, Response<TvShow> response) {
+            public void onResponse(@NonNull Call<TvShow> call, @NonNull Response<TvShow> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     TvShow tvShow = response.body();
                     titleText.setText(tvShow.getName());
@@ -323,8 +326,9 @@ public class MediaOverview extends AppCompatActivity {
                 }
             }
 
+            @SuppressLint("SetTextI18n")
             @Override
-            public void onFailure(Call<TvShow> call, Throwable t) {
+            public void onFailure(@NonNull Call<TvShow> call, @NonNull Throwable t) {
                 overviewText.setText("Failed to load show details.");
             }
         });
@@ -332,39 +336,46 @@ public class MediaOverview extends AppCompatActivity {
 
     // ==================== CREDITS ====================
     private void fetchMovieCredits(int movieId) {
-        api.getMovieCredits(movieId, Constants.TMDB_API_KEY).enqueue(new Callback<Cast>() {
+        api.getMovieCredits(movieId, Constants.TMDB_API_KEY).enqueue(new Callback<>() {
             @Override
-            public void onResponse(Call<Cast> call, Response<Cast> response) {
+            public void onResponse(@NonNull Call<Cast> call, @NonNull Response<Cast> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     actorList.setAdapter(new ActorAdapter(MediaOverview.this, response.body().getCast()));
                 }
             }
-            @Override public void onFailure(Call<Cast> call, Throwable t) {}
+
+            @Override
+            public void onFailure(@NonNull Call<Cast> call, @NonNull Throwable t) {
+            }
         });
     }
 
     private void fetchTVCredits(int tvId) {
-        api.getTvCredits(tvId, Constants.TMDB_API_KEY).enqueue(new Callback<Cast>() {
+        api.getTvCredits(tvId, Constants.TMDB_API_KEY).enqueue(new Callback<>() {
             @Override
-            public void onResponse(Call<Cast> call, Response<Cast> response) {
+            public void onResponse(@NonNull Call<Cast> call, @NonNull Response<Cast> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     actorList.setAdapter(new ActorAdapter(MediaOverview.this, response.body().getCast()));
                 }
             }
-            @Override public void onFailure(Call<Cast> call, Throwable t) {}
+
+            @Override
+            public void onFailure(@NonNull Call<Cast> call, @NonNull Throwable t) {
+            }
         });
     }
 
     // ==================== TRAILER — ALWAYS VISIBLE & PERFECT ====================
     private void fetchMovieTrailer(int movieId) {
         api = RetrofitClient.getClient().create(TmdbApi.class);
-        api.getMovieVideos(movieId, Constants.TMDB_API_KEY).enqueue(new Callback<Video>() {
+        api.getMovieVideos(movieId, Constants.TMDB_API_KEY).enqueue(new Callback<>() {
             @Override
-            public void onResponse(Call<Video> call, Response<Video> response) {
+            public void onResponse(@NonNull Call<Video> call, @NonNull Response<Video> response) {
                 loadBestTrailer(response);
             }
+
             @Override
-            public void onFailure(Call<Video> call, Throwable t) {
+            public void onFailure(@NonNull Call<Video> call, @NonNull Throwable t) {
                 loadPlaceholder(); // still looks good
             }
         });
@@ -372,13 +383,14 @@ public class MediaOverview extends AppCompatActivity {
 
     private void fetchTVTrailer(int tvId) {
         api = RetrofitClient.getClient().create(TmdbApi.class);
-        api.getTvVideos(tvId, Constants.TMDB_API_KEY).enqueue(new Callback<Video>() {
+        api.getTvVideos(tvId, Constants.TMDB_API_KEY).enqueue(new Callback<>() {
             @Override
-            public void onResponse(Call<Video> call, Response<Video> response) {
+            public void onResponse(@NonNull Call<Video> call, @NonNull Response<Video> response) {
                 loadBestTrailer(response);
             }
+
             @Override
-            public void onFailure(Call<Video> call, Throwable t) {
+            public void onFailure(@NonNull Call<Video> call, @NonNull Throwable t) {
                 loadPlaceholder();
             }
         });
@@ -432,9 +444,9 @@ public class MediaOverview extends AppCompatActivity {
 
     private void fetchMovieReviews(int movieId) {
         api.getMovieReviews(movieId, Constants.TMDB_API_KEY)
-                .enqueue(new Callback<Review>() {
+                .enqueue(new Callback<>() {
                     @Override
-                    public void onResponse(Call<Review> call, Response<Review> response) {
+                    public void onResponse(@NonNull Call<Review> call, @NonNull Response<Review> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             reviewList.setAdapter(
                                     new ReviewAdapter(response.body().getResults())
@@ -443,7 +455,7 @@ public class MediaOverview extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onFailure(Call<Review> call, Throwable t) {
+                    public void onFailure(@NonNull Call<Review> call, @NonNull Throwable t) {
                         Log.e("REVIEWS", "Failed to load movie reviews");
                     }
                 });
@@ -451,9 +463,9 @@ public class MediaOverview extends AppCompatActivity {
 
     private void fetchTvReviews(int tvId) {
         api.getTvReviews(tvId, Constants.TMDB_API_KEY)
-                .enqueue(new Callback<Review>() {
+                .enqueue(new Callback<>() {
                     @Override
-                    public void onResponse(Call<Review> call, Response<Review> response) {
+                    public void onResponse(@NonNull Call<Review> call, @NonNull Response<Review> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             reviewList.setAdapter(
                                     new ReviewAdapter(response.body().getResults())
@@ -462,7 +474,7 @@ public class MediaOverview extends AppCompatActivity {
                     }
 
                     @Override
-                    public void onFailure(Call<Review> call, Throwable t) {
+                    public void onFailure(@NonNull Call<Review> call, @NonNull Throwable t) {
                         Log.e("REVIEWS", "Failed to load tv reviews");
                     }
                 });
