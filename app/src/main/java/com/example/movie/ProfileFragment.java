@@ -153,7 +153,7 @@ public class ProfileFragment extends Fragment {
 
     private void logout() {
         androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                .setTitle("Logout")
+                .setTitle("LOGOUT")
                 .setMessage("Are you sure you want to logout?")
                 .setPositiveButton("YES", (dialogInterface, which) -> {
                     Log.d(TAG, "Logging out user.");
@@ -175,7 +175,7 @@ public class ProfileFragment extends Fragment {
     private void deleteAccount(String username) {
         if (username != null) {
             androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                    .setTitle("Delete Account")
+                    .setTitle("DELETE ACCOUNT")
                     .setMessage("Are you sure you want to delete your account? This action cannot be undone.")
                     .setPositiveButton("DELETE", (dialogInterface, which) -> {
                         Log.d(TAG, "Deleting account for user: " + username);
@@ -203,7 +203,7 @@ public class ProfileFragment extends Fragment {
 
             // Show confirmation dialog
             androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                    .setTitle("Save Changes")
+                    .setTitle("SAVE CHANGES")
                     .setMessage("Do you want to save the changes to your account?")
                     .setPositiveButton("SAVE", (dialogInterface, which) -> {
                         ContentValues contentValues = new ContentValues();
