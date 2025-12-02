@@ -6,6 +6,7 @@ import android.net.Network;
 import android.net.NetworkRequest;
 import android.os.Bundle;
 
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
@@ -20,8 +21,7 @@ public class BottomNavigationActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-
+        EdgeToEdge.enable(this);
 
         setupInstantInternetListener();
 
