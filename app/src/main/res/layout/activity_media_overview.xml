@@ -23,6 +23,7 @@
             app:tint="@android:color/white" />
 
         <SearchView
+            android:id="@+id/search_view_overview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_toEndOf="@+id/back_arrow"

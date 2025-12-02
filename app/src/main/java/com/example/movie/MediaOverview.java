@@ -16,6 +16,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.SearchView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -39,6 +40,8 @@ public class MediaOverview extends AppCompatActivity {
     TextView titleText, overviewText, releaseDateText, ratingText, genreText;
     RecyclerView actorList, reviewList;
     TmdbApi api;
+
+    SearchView searchView;
 
     private Movie currentMovie = null;
     private TvShow currentTvShow = null;
@@ -67,7 +70,7 @@ public class MediaOverview extends AppCompatActivity {
         webViewTrailer = findViewById(R.id.webview_trailer);
         backArrow = findViewById(R.id.back_arrow);
         reviewList = findViewById(R.id.review_list);
-
+        searchView = findViewById(R.id.search_view_overview);
 
         Button btnWillWatch = findViewById(R.id.btn_will_watch);
 
@@ -89,6 +92,22 @@ public class MediaOverview extends AppCompatActivity {
                     .placeholder(R.drawable.placeholder)
                     .into(posterImage);
         }
+
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                Intent intent = new Intent(MediaOverview.this, SearchActivity.class);
+                intent.putExtra("query", query);
+                startActivity(intent);
+                return true;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                return false;
+            }
+        });
+
 
         actorList.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         reviewList.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.VERTICAL, false));

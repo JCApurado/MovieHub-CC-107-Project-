@@ -1,10 +1,13 @@
 package com.example.movie;
 
+import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -17,6 +20,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -148,37 +152,90 @@ public class ProfileFragment extends Fragment {
     }
 
     private void logout() {
-        Log.d(TAG, "Logging out user.");
-        SharedPreferences sharedPreferences = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
-        SharedPreferences.Editor editor = sharedPreferences.edit();
-        editor.clear();
-        editor.apply();
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle("Logout")
+                .setMessage("Are you sure you want to logout?")
+                .setPositiveButton("YES", (dialogInterface, which) -> {
+                    Log.d(TAG, "Logging out user.");
+                    SharedPreferences sharedPreferences = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+                    SharedPreferences.Editor editor = sharedPreferences.edit();
+                    editor.clear();
+                    editor.apply();
 
-        Intent intent = new Intent(getActivity(), Login.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        startActivity(intent);
+                    Intent intent = new Intent(getActivity(), Login.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                })
+                .setNegativeButton("CANCEL", null)
+                .show();
+
+        styleAlertDialog(dialog);
     }
 
     private void deleteAccount(String username) {
         if (username != null) {
-            Log.d(TAG, "Deleting account for user: " + username);
-            myDb.deleteUser(username);
-            logout();
+            androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Delete Account")
+                    .setMessage("Are you sure you want to delete your account? This action cannot be undone.")
+                    .setPositiveButton("DELETE", (dialogInterface, which) -> {
+                        Log.d(TAG, "Deleting account for user: " + username);
+                        myDb.deleteUser(username);
+                        logout();
+                    })
+                    .setNegativeButton("CANCEL", null)
+                    .show();
+
+            styleAlertDialog(dialog);
         }
     }
 
     private void saveChanges(String username) {
         if (username != null) {
-            ContentValues contentValues = new ContentValues();
-            contentValues.put(DatabaseHelper.COL_NAME, textViewName.getText().toString());
-            contentValues.put(DatabaseHelper.COL_BIRTHDAY, textViewBirthday.getText().toString());
-            contentValues.put(DatabaseHelper.COL_EMAIL, textViewEmail.getText().toString());
-            contentValues.put(DatabaseHelper.COL_PHONE, textViewPhone.getText().toString());
-            contentValues.put(DatabaseHelper.COL_ADULT_CONTENT, switchAdultContent.isChecked() ? 1 : 0);
-            Log.d(TAG, "Saving changes for user: " + username + ", Adult Content: " + switchAdultContent.isChecked());
+            androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Save Changes")
+                    .setMessage("Do you want to save the changes to your account?")
+                    .setPositiveButton("SAVE", (dialogInterface, which) -> {
+                        ContentValues contentValues = new ContentValues();
+                        contentValues.put(DatabaseHelper.COL_NAME, textViewName.getText().toString());
+                        contentValues.put(DatabaseHelper.COL_BIRTHDAY, textViewBirthday.getText().toString());
+                        contentValues.put(DatabaseHelper.COL_EMAIL, textViewEmail.getText().toString());
+                        contentValues.put(DatabaseHelper.COL_PHONE, textViewPhone.getText().toString());
+                        contentValues.put(DatabaseHelper.COL_ADULT_CONTENT, switchAdultContent.isChecked() ? 1 : 0);
+                        Log.d(TAG, "Saving changes for user: " + username + ", Adult Content: " + switchAdultContent.isChecked());
 
-            myDb.updateUser(username, contentValues);
-            Toast.makeText(getContext(), "Changes saved", Toast.LENGTH_SHORT).show();
+                        myDb.updateUser(username, contentValues);
+                        Toast.makeText(getContext(), "Changes saved", Toast.LENGTH_SHORT).show();
+                    })
+                    .setNegativeButton("CANCEL", null)
+                    .show();
+
+            styleAlertDialog(dialog);
         }
     }
+
+    private void styleAlertDialog(androidx.appcompat.app.AlertDialog dialog) {
+        // Set dialog background
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#141414")));
+        }
+
+        // Set custom font for title and message
+        TextView title = dialog.findViewById(requireContext().getResources().getIdentifier("alertTitle", "id", "android"));
+        TextView message = dialog.findViewById(android.R.id.message);
+        if (title != null) title.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantari));
+        if (message != null) message.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantari));
+
+        // Set buttons font and optional background
+        Button positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        Button negativeButton = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+
+        if (positiveButton != null) {
+            positiveButton.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantariregular));
+        }
+
+        if (negativeButton != null) {
+            negativeButton.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantariregular));
+        }
+    }
+
 }

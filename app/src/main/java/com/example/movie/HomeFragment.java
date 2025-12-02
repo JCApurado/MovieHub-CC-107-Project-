@@ -1,11 +1,16 @@
 package com.example.movie;
 
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.Log;
+
+import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -99,25 +104,49 @@ public class HomeFragment extends Fragment {
         apiService = RetrofitClient.getClient().create(TmdbApi.class);
         myDb = new DatabaseHelper(getContext());
 
-        btnClearRecent.setOnClickListener(v -> new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                .setTitle("Clear Recently Viewed")
-                .setMessage("Are you sure you want to clear your viewing history?")
-                .setPositiveButton("YES", (dialog, which) -> {
+        btnClearRecent.setOnClickListener(v -> {
+            androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Clear Recently Viewed")
+                    .setMessage("Are you sure you want to clear your viewing history?")
+                    .setPositiveButton("YES", (dialogInterface, which) -> {
+                        SharedPreferences prefs = requireContext()
+                                .getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+                        prefs.edit().clear().apply();
 
-                    SharedPreferences prefs = requireContext()
-                            .getSharedPreferences("recent_views", Context.MODE_PRIVATE);
-                    prefs.edit().clear().apply();
+                        recyclerRecent.setAdapter(
+                                new RecentlyViewedAdapter(getContext(),
+                                        new java.util.ArrayList<>(), null)
+                        );
 
-                    recyclerRecent.setAdapter(
-                            new RecentlyViewedAdapter(getContext(),
-                                    new java.util.ArrayList<>(), null)
-                    );
+                        recentlyViewed.setVisibility(View.GONE);
 
-                    recentlyViewed.setVisibility(View.GONE);
+                    })
+                    .setNegativeButton("CANCEL", null)
+                    .show();
 
-                })
-                .setNegativeButton("CANCEL", null)
-                .show());
+            // Set dialog background color
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#141414")));
+            }
+
+            // Set custom font for title and message
+            TextView title = dialog.findViewById(requireContext().getResources().getIdentifier("alertTitle", "id", "android"));
+            TextView message = dialog.findViewById(android.R.id.message);
+            if (title != null) title.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantariregular));
+            if (message != null) message.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantariregular));
+
+            // Set buttons font and optional background
+            Button positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            Button negativeButton = dialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+
+            if (positiveButton != null) {
+                positiveButton.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantariregular));
+            }
+
+            if (negativeButton != null) {
+                negativeButton.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantariregular));
+            }
+        });
 
         SharedPreferences sp = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         username = sp.getString("username", null);

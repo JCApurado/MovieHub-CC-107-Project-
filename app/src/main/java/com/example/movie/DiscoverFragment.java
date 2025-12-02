@@ -6,11 +6,17 @@ import android.content.Intent;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -18,8 +24,11 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.SearchView;
+import android.widget.TextView;
 
 import java.util.HashMap;
 import java.util.List;
@@ -154,27 +163,68 @@ public class DiscoverFragment extends Fragment {
         tvShowGenres.put("Western", 37);
     }
 
-
     private void showGenreDialog(final boolean isMovies) {
         final Map<String, Integer> genres = isMovies ? movieGenres : tvShowGenres;
-        final String[] genreNames = genres.keySet().toArray(new String[0]);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        builder.setTitle("Select Genre");
-        builder.setItems(genreNames, new DialogInterface.OnClickListener() {
+        // Add "Remove Filter" as the first option
+        String[] genreNames = new String[genres.size() + 1];
+        genreNames[0] = "Remove Filter";
+        int index = 1;
+        for (String genre : genres.keySet()) {
+            genreNames[index++] = genre;
+        }
+
+        // Custom adapter to apply font
+        ArrayAdapter<String> adapter = new ArrayAdapter<String>(getContext(), android.R.layout.simple_list_item_1, genreNames) {
+            @NonNull
             @Override
-            public void onClick(DialogInterface dialog, int which) {
-                String selectedGenre = genreNames[which];
-                int genreId = genres.get(selectedGenre);
-                if (isMovies) {
-                    loadMoviesByGenre(genreId);
-                } else {
-                    loadShowsByGenre(genreId);
-                }
+            public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+                TextView textView = (TextView) super.getView(position, convertView, parent);
+                textView.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantari));
+                return textView;
             }
-        });
-        builder.show();
+        };
+
+        AlertDialog dialog = new AlertDialog.Builder(getContext())
+                .setTitle("Select Genre")
+                .setAdapter(adapter, (dialogInterface, which) -> {
+                    if (which == 0) {
+                        // Remove filter selected
+                        if (isMovies) {
+                            loadTrendingMovies(); // reload default trending
+                        } else {
+                            loadTrendingShows(); // reload default trending
+                        }
+                    } else {
+                        // Genre selected
+                        String selectedGenre = genreNames[which];
+                        int genreId = genres.get(selectedGenre);
+                        if (isMovies) {
+                            loadMoviesByGenre(genreId);
+                        } else {
+                            loadShowsByGenre(genreId);
+                        }
+                    }
+                })
+                .create();
+
+        dialog.show();
+
+        // Set dialog background color
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.parseColor("#141414")));
+        }
+
+        // Set title font
+        TextView title = dialog.findViewById(requireContext().getResources()
+                .getIdentifier("alertTitle", "id", "android"));
+        if (title != null) {
+            title.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantari));
+        }
     }
+
+
+
 
 
     @Override
