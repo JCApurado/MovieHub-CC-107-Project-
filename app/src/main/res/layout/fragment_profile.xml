@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/darkgrey"
+    android:background="#141414"
     tools:context=".ProfileFragment">
 
     <ScrollView
@@ -25,7 +25,8 @@
                 android:textColor="@android:color/white"
                 android:textSize="24sp"
                 android:textStyle="bold"
-                android:layout_gravity="start"/>
+                android:layout_gravity="start"
+                android:fontFamily="@font/gantariregular"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -38,9 +39,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Name:"
+                    android:text="NAME:"
                     android:textColor="@android:color/white"
-                    android:textSize="16sp" />
+                    android:textSize="16sp"
+                    android:fontFamily="@font/gantariregular" />
 
                 <EditText
                     android:id="@+id/textViewName"
@@ -50,7 +52,8 @@
                     android:background="@drawable/border"
                     android:padding="8dp"
                     android:gravity="center_vertical"
-                    android:textColor="@color/grey"/>
+                    android:textColor="@color/grey"
+                    android:fontFamily="@font/gantariregular"/>
             </LinearLayout>
 
             <LinearLayout
@@ -64,9 +67,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Birthday:"
+                    android:text="BIRTHDAY:"
                     android:textColor="@android:color/white"
-                    android:textSize="16sp" />
+                    android:textSize="16sp"
+                    android:fontFamily="@font/gantariregular"/>
 
                 <EditText
                     android:id="@+id/textViewBirthday"
@@ -77,7 +81,8 @@
                     android:background="@drawable/border"
                     android:padding="8dp"
                     android:gravity="center_vertical"
-                    android:textColor="@color/grey" />
+                    android:textColor="@color/grey"
+                    android:fontFamily="@font/gantariregular" />
             </LinearLayout>
 
             <LinearLayout
@@ -91,9 +96,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Email:"
+                    android:text="EMAIL:"
                     android:textColor="@android:color/white"
-                    android:textSize="16sp" />
+                    android:textSize="16sp"
+                    android:fontFamily="@font/gantariregular"/>
 
                 <EditText
                     android:id="@+id/textViewEmail"
@@ -103,7 +109,8 @@
                     android:background="@drawable/border"
                     android:padding="8dp"
                     android:gravity="center_vertical"
-                    android:textColor="@color/grey" />
+                    android:textColor="@color/grey"
+                    android:fontFamily="@font/gantariregular" />
             </LinearLayout>
 
             <LinearLayout
@@ -117,9 +124,10 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Phone:"
+                    android:text="PHONE:"
                     android:textColor="@android:color/white"
-                    android:textSize="16sp" />
+                    android:textSize="16sp"
+                    android:fontFamily="@font/gantariregular"/>
 
                 <EditText
                     android:id="@+id/textViewPhone"
@@ -130,7 +138,8 @@
                     android:background="@drawable/border"
                     android:padding="8dp"
                     android:gravity="center_vertical"
-                    android:textColor="@color/grey" />
+                    android:textColor="@color/grey"
+                    android:fontFamily="@font/gantariregular"/>
             </LinearLayout>
 
             <LinearLayout
@@ -146,7 +155,8 @@
                     android:layout_weight="1"
                     android:text="View 18+ Content:"
                     android:textColor="@android:color/white"
-                    android:textSize="16sp" />
+                    android:textSize="16sp"
+                    android:fontFamily="@font/gantariregular"/>
 
 
                 <androidx.appcompat.widget.SwitchCompat
@@ -157,39 +167,54 @@
 
             </LinearLayout>
 
-            <Button
-                android:id="@+id/buttonLogout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:backgroundTint="@color/black"
-                android:text="Logout"
-                android:textColor="@color/white" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginTop="32dp">
+                android:layout_marginTop="12dp"
+                android:weightSum="2"
+                android:gravity="center_vertical"
+                android:layout_gravity="center_horizontal"
+                android:spacing="4dp">
 
                 <Button
                     android:id="@+id/buttonDeleteAccount"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:layout_marginEnd="4dp"
                     android:backgroundTint="#CCCCCC"
                     android:text="DELETE ACCOUNT"
-                    android:textColor="#000000" />
+                    android:textColor="#000000"
+                    android:fontFamily="@font/gantariregular"
+                    android:textStyle="bold"/>
 
                 <Button
                     android:id="@+id/buttonSaveChanges"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:layout_marginStart="4dp"
                     android:backgroundTint="#1C1C1E"
                     android:text="SAVE ACCOUNT DETAILS"
-                    android:textColor="@android:color/white" />
+                    android:textColor="@android:color/white"
+                    android:fontFamily="@font/gantariregular"
+                    android:textStyle="bold"/>
             </LinearLayout>
+
+
+
+            <Button
+                android:id="@+id/buttonLogout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="@color/black"
+                android:text="LOGOUT"
+                android:textColor="@color/white"
+                android:fontFamily="@font/gantariregular"
+                android:textStyle="bold"/>
 
         </LinearLayout>
     </ScrollView>

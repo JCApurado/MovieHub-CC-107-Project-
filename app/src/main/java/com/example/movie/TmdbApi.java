@@ -69,7 +69,11 @@ public interface TmdbApi {
             @Query("api_key") String apiKey
     );
 
+    @GET("movie/upcoming")
+    Call<Movie> getUpcomingMovies(@Query("api_key") String apiKey);
 
+    @GET("tv/on_the_air")
+    Call<TvShow> getUpcomingShows(@Query("api_key") String apiKey);
 
 
 

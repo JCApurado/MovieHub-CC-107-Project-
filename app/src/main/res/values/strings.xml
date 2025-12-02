@@ -2,8 +2,8 @@
     <string name="app_name">MovieHub</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="title_activity_bottomnavigation">BottomnavigationActivity</string>
-    <string name="title_home">Home</string>
-    <string name="title_discover">Discover</string>
-    <string name="title_saved">Saved</string>
-    <string name="title_profile">Profile</string>
+    <string name="title_home">HOME</string>
+    <string name="title_discover">DISCOVER</string>
+    <string name="title_saved">SAVED</string>
+    <string name="title_profile">PROFILE</string>
 </resources>

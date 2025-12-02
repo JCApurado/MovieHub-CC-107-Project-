@@ -23,6 +23,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+
         LinearLayout rootLayout = findViewById(R.id.logo);
 
         // Fade-in animation

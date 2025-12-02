@@ -46,6 +46,7 @@
         android:hint="USERNAME"
         android:inputType="text"
         android:paddingLeft="20dp"
+        android:textSize="15sp"
         android:textStyle="bold"
         android:fontFamily="@font/gantariregular"
         android:textColorHint="@color/grey"
@@ -65,10 +66,11 @@
         android:hint="PASSWORD"
         android:inputType="textPassword"
         android:paddingLeft="20dp"
-        android:textColorHint="@color/grey"
-        android:textColor="@color/black"
+        android:textSize="15sp"
         android:textStyle="bold"
         android:fontFamily="@font/gantariregular"
+        android:textColorHint="@color/grey"
+        android:textColor="@color/black"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -90,7 +92,7 @@
         app:layout_constraintHorizontal_bias="0.497"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.66" />
+        app:layout_constraintVertical_bias="0.66"/>
 
     <Button
         android:id="@+id/buttonCreateAccount"

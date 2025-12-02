@@ -13,7 +13,7 @@ public class TvShow {
     public double vote_average;
     public boolean adult;
 
-    private List<Genre> genres;
+    public List<Genre> genres;
 
     public TvShow() {
 

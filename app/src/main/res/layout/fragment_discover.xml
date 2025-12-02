@@ -41,8 +41,9 @@
         <SearchView
             android:id="@+id/search_view"
             android:layout_marginStart="12dp"
-            android:layout_width="260dp"
+            android:layout_width="0dp"
             android:layout_height="40dp"
+            android:layout_weight="1"
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
             android:background="@drawable/border"
