@@ -6,6 +6,7 @@ import android.net.NetworkCapabilities;
 import android.os.Bundle;
 import android.widget.Button;
 
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class NoInternetActivity extends AppCompatActivity {
@@ -15,6 +16,7 @@ public class NoInternetActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_no_internet);
 
         btnRetry = findViewById(R.id.btnRetry);

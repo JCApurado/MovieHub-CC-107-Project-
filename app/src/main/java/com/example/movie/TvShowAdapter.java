@@ -16,14 +16,14 @@ import java.util.List;
 
 public class TvShowAdapter extends RecyclerView.Adapter<TvShowAdapter.ViewHolder> {
 
-    private Context context;
-    private List<TvShow> tvShowList;
+    private final Context context;
+    private final List<TvShow> tvShowList;
 
     public interface OnShowClickListener {
         void onShowClick(TvShow show);
     }
 
-    private OnShowClickListener listener;
+    private final OnShowClickListener listener;
 
     public TvShowAdapter(Context context, List<TvShow> tvShowList, OnShowClickListener listener) {
         this.context = context;

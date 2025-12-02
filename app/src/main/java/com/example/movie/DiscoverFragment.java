@@ -1,7 +1,7 @@
 package com.example.movie;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
-import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -21,11 +21,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.SearchView;
 import android.widget.TextView;
@@ -33,7 +29,6 @@ import android.widget.TextView;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -70,7 +65,7 @@ public class DiscoverFragment extends Fragment {
         apiService = RetrofitClient.getClient().create(TmdbApi.class);
         myDb = new DatabaseHelper(getContext());
 
-        SharedPreferences sp = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        SharedPreferences sp = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         username = sp.getString("username", null);
 
         initializeGenres();
@@ -98,7 +93,7 @@ public class DiscoverFragment extends Fragment {
         apiService = RetrofitClient.getClient().create(TmdbApi.class);
         myDb = new DatabaseHelper(getContext());
 
-        SharedPreferences sharedPreferences = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        SharedPreferences sharedPreferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         username = sharedPreferences.getString("username", null);
 
         filterMoviesIcon.setOnClickListener(v -> showGenreDialog(true));
@@ -175,7 +170,7 @@ public class DiscoverFragment extends Fragment {
         }
 
         // Custom adapter to apply font
-        ArrayAdapter<String> adapter = new ArrayAdapter<String>(getContext(), android.R.layout.simple_list_item_1, genreNames) {
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, genreNames) {
             @NonNull
             @Override
             public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
@@ -216,7 +211,7 @@ public class DiscoverFragment extends Fragment {
         }
 
         // Set title font
-        TextView title = dialog.findViewById(requireContext().getResources()
+        @SuppressLint("DiscouragedApi") TextView title = dialog.findViewById(requireContext().getResources()
                 .getIdentifier("alertTitle", "id", "android"));
         if (title != null) {
             title.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantariregular));
@@ -270,27 +265,26 @@ public class DiscoverFragment extends Fragment {
         }
 
         apiService.getTrendingMovies(options)
-                .enqueue(new Callback<Movie>() {
+                .enqueue(new Callback<>() {
                     @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
+                    public void onResponse(@NonNull Call<Movie> call, @NonNull Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<Movie> movies = response.body().results;
                             recyclerTrendingMovies.setAdapter(
-                                    new MovieAdapter(getContext(), movies, movie -> {
-
-                                        saveToRecentlyViewed(
-                                                String.valueOf(movie.id),
-                                                movie.title,
-                                                movie.poster_path,
-                                                "movie"
-                                        );
-                                    })
+                                    new MovieAdapter(getContext(), movies, movie -> saveToRecentlyViewed(
+                                            String.valueOf(movie.id),
+                                            movie.title,
+                                            movie.poster_path,
+                                            "movie",
+                                            movie.isAdult()
+                                    ))
                             );
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<Movie> call, Throwable t) { }
+                    public void onFailure(@NonNull Call<Movie> call, @NonNull Throwable t) {
+                    }
                 });
     }
 
@@ -306,53 +300,52 @@ public class DiscoverFragment extends Fragment {
         }
 
         apiService.getTrendingShows(options)
-                .enqueue(new Callback<TvShow>() {
+                .enqueue(new Callback<>() {
                     @Override
-                    public void onResponse(Call<TvShow> call, Response<TvShow> response) {
+                    public void onResponse(@NonNull Call<TvShow> call, @NonNull Response<TvShow> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<TvShow> shows = response.body().results;
                             recyclerTrendingShows.setAdapter(
-                                    new TvShowAdapter(getContext(), shows, show -> {
-
-                                        saveToRecentlyViewed(
-                                                String.valueOf(show.id),
-                                                show.name,
-                                                show.poster_path,
-                                                "tv"
-                                        );
-                                    })
+                                    new TvShowAdapter(getContext(), shows, show -> saveToRecentlyViewed(
+                                            String.valueOf(show.id),
+                                            show.name,
+                                            show.poster_path,
+                                            "tv",
+                                            show.isAdult()
+                                    ))
                             );
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<TvShow> call, Throwable t) { }
+                    public void onFailure(@NonNull Call<TvShow> call, @NonNull Throwable t) {
+                    }
                 });
     }
 
     private void loadMoviesByGenre(int genreId) {
         apiService.getMoviesByGenre(Constants.TMDB_API_KEY, genreId)
-                .enqueue(new Callback<Movie>() {
+                .enqueue(new Callback<>() {
                     @Override
-                    public void onResponse(Call<Movie> call, Response<Movie> response) {
+                    public void onResponse(@NonNull Call<Movie> call, @NonNull Response<Movie> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<Movie> movies = response.body().results;
                             recyclerTrendingMovies.setAdapter(
-                                    new MovieAdapter(getContext(), movies, movie -> {
-
-                                        saveToRecentlyViewed(
-                                                String.valueOf(movie.id),
-                                                movie.title,
-                                                movie.poster_path,
-                                                "movie"
-                                        );
-                                    })
+                                    new MovieAdapter(getContext(), movies, movie -> saveToRecentlyViewed(
+                                            String.valueOf(movie.id),
+                                            movie.title,
+                                            movie.poster_path,
+                                            "movie",
+                                            movie.isAdult()
+                                    ))
                             );
 
                         }
                     }
+
                     @Override
-                    public void onFailure(Call<Movie> call, Throwable t) { }
+                    public void onFailure(@NonNull Call<Movie> call, @NonNull Throwable t) {
+                    }
                 });
 
 
@@ -360,40 +353,48 @@ public class DiscoverFragment extends Fragment {
     private void loadShowsByGenre(int genreId) {
 
         apiService.getShowsByGenre(Constants.TMDB_API_KEY, genreId)
-                .enqueue(new Callback<TvShow>() {
+                .enqueue(new Callback<>() {
                     @Override
-                    public void onResponse(Call<TvShow> call, Response<TvShow> response) {
+                    public void onResponse(@NonNull Call<TvShow> call, @NonNull Response<TvShow> response) {
                         if (response.isSuccessful() && response.body() != null) {
                             List<TvShow> shows = response.body().results;
                             recyclerTrendingShows.setAdapter(
-                                    new TvShowAdapter(getContext(), shows, show -> {
-
-                                        saveToRecentlyViewed(
-                                                String.valueOf(show.id),
-                                                show.name,
-                                                show.poster_path,
-                                                "tv"
-                                        );
-                                    })
+                                    new TvShowAdapter(getContext(), shows, show -> saveToRecentlyViewed(
+                                            String.valueOf(show.id),
+                                            show.name,
+                                            show.poster_path,
+                                            "tv",
+                                            show.isAdult()
+                                    ))
                             );
 
                         }
                     }
 
                     @Override
-                    public void onFailure(Call<TvShow> call, Throwable t) { }
+                    public void onFailure(@NonNull Call<TvShow> call, @NonNull Throwable t) {
+                    }
                 });
     }
 
-    private void saveToRecentlyViewed(String id, String title, String poster, String type) {
+    private void saveToRecentlyViewed(String id, String title, String poster, String type, boolean isAdult) {
         SharedPreferences prefs = requireContext()
-                .getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+                .getSharedPreferences(getRecentPrefsName(), Context.MODE_PRIVATE);
 
         long timestamp = System.currentTimeMillis(); // used ONLY for sorting
 
         SharedPreferences.Editor editor = prefs.edit();
-        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type);
+        editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type + "|" + isAdult);
         editor.apply();
+    }
+
+
+    private String getRecentPrefsName() {
+        if (username != null && !username.isEmpty()) {
+            return "recent_views_" + username;  // ✅ per-account
+        } else {
+            return "recent_views_guest";        // ✅ guest history
+        }
     }
 
 }

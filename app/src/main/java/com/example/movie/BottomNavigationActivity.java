@@ -7,6 +7,7 @@ import android.net.NetworkRequest;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
@@ -73,7 +74,7 @@ public class BottomNavigationActivity extends AppCompatActivity {
         networkCallback = new ConnectivityManager.NetworkCallback() {
 
             @Override
-            public void onLost(Network network) {
+            public void onLost(@NonNull Network network) {
                 runOnUiThread(() -> {
                     startActivity(new Intent(BottomNavigationActivity.this, NoInternetActivity.class));
                     finish(); // prevents back navigation
@@ -81,7 +82,7 @@ public class BottomNavigationActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onAvailable(Network network) {
+            public void onAvailable(@NonNull Network network) {
                 // Optional: You can handle reconnection here if needed
             }
         };

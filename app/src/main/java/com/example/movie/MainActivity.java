@@ -11,6 +11,7 @@ import android.os.Handler;
 import android.widget.LinearLayout;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
@@ -70,7 +71,7 @@ public class MainActivity extends AppCompatActivity {
 
         networkCallback = new ConnectivityManager.NetworkCallback() {
             @Override
-            public void onLost(Network network) {
+            public void onLost(@NonNull Network network) {
                 runOnUiThread(() -> {
                     startActivity(new Intent(MainActivity.this, NoInternetActivity.class));
                     finish();

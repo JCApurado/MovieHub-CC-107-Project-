@@ -16,14 +16,14 @@ import java.util.List;
 
 public class MovieAdapter extends RecyclerView.Adapter<MovieAdapter.ViewHolder> {
 
-    private Context context;
-    private List<Movie> movieList;
+    private final Context context;
+    private final List<Movie> movieList;
 
     public interface OnMovieClickListener {
         void onMovieClick(Movie movie);
     }
 
-    private OnMovieClickListener listener;
+    private final OnMovieClickListener listener;
 
     public MovieAdapter(Context context, List<Movie> movieList, OnMovieClickListener listener) {
         this.context = context;
