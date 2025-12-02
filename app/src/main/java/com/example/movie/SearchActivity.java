@@ -248,10 +248,18 @@ public class SearchActivity extends AppCompatActivity {
     }
 
     private void saveToRecentlyViewed(String id, String title, String poster, String type, boolean isAdult) {
-        SharedPreferences prefs = getSharedPreferences("recent_views", Context.MODE_PRIVATE);
+        SharedPreferences prefs = getSharedPreferences(getRecentPrefsName(), Context.MODE_PRIVATE);
         long timestamp = System.currentTimeMillis();
         SharedPreferences.Editor editor = prefs.edit();
         editor.putString(id, title + "|" + poster + "|" + timestamp + "|" + type + "|" + isAdult);
         editor.apply();
+    }
+
+    private String getRecentPrefsName() {
+        if (username != null && !username.isEmpty()) {
+            return "recent_views_" + username;  // ✅ per-account
+        } else {
+            return "recent_views_guest";        // ✅ guest history
+        }
     }
 }
