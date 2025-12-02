@@ -180,7 +180,7 @@ public class DiscoverFragment extends Fragment {
             @Override
             public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
                 TextView textView = (TextView) super.getView(position, convertView, parent);
-                textView.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantari));
+                textView.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantariregular));
                 return textView;
             }
         };
@@ -219,7 +219,7 @@ public class DiscoverFragment extends Fragment {
         TextView title = dialog.findViewById(requireContext().getResources()
                 .getIdentifier("alertTitle", "id", "android"));
         if (title != null) {
-            title.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantari));
+            title.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantariregular));
         }
     }
 
