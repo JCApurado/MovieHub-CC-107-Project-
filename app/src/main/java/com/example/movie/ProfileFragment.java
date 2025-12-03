@@ -1,5 +1,6 @@
 package com.example.movie;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.Context;
@@ -34,7 +35,8 @@ public class ProfileFragment extends Fragment {
     private DatabaseHelper myDb;
     private EditText textViewName, textViewBirthday, textViewEmail, textViewPhone;
     private SwitchCompat switchAdultContent;
-    private Button buttonLogout, buttonDeleteAccount, buttonSaveChanges;
+    private Button buttonDeleteAccount;
+    private Button buttonSaveChanges;
     private String username;
     private boolean isProgrammaticChange = false;
 
@@ -49,11 +51,11 @@ public class ProfileFragment extends Fragment {
         textViewEmail = view.findViewById(R.id.textViewEmail);
         textViewPhone = view.findViewById(R.id.textViewPhone);
         switchAdultContent = view.findViewById(R.id.switchAdultContent);
-        buttonLogout = view.findViewById(R.id.buttonLogout);
+        Button buttonLogout = view.findViewById(R.id.buttonLogout);
         buttonDeleteAccount = view.findViewById(R.id.buttonDeleteAccount);
         buttonSaveChanges = view.findViewById(R.id.buttonSaveChanges);
 
-        SharedPreferences sharedPreferences = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+        SharedPreferences sharedPreferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
         username = sharedPreferences.getString("username", null);
         Log.d(TAG, "Username: " + username);
 
@@ -127,6 +129,7 @@ public class ProfileFragment extends Fragment {
         try {
             Date birthDate = new SimpleDateFormat("MM/dd/yyyy", Locale.US).parse(birthday);
             Calendar birthDay = Calendar.getInstance();
+            assert birthDate != null;
             birthDay.setTime(birthDate);
             Calendar today = Calendar.getInstance();
             int age = today.get(Calendar.YEAR) - birthDay.get(Calendar.YEAR);
@@ -140,6 +143,7 @@ public class ProfileFragment extends Fragment {
         }
     }
 
+    @SuppressLint("SetTextI18n")
     private void disableProfileFeatures() {
         Log.d(TAG, "Disabling profile features for guest user.");
         textViewName.setText("Guest");
@@ -157,10 +161,14 @@ public class ProfileFragment extends Fragment {
                 .setMessage("Are you sure you want to logout?")
                 .setPositiveButton("YES", (dialogInterface, which) -> {
                     Log.d(TAG, "Logging out user.");
-                    SharedPreferences sharedPreferences = getActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
+                    SharedPreferences sharedPreferences = requireActivity().getSharedPreferences("user_prefs", Context.MODE_PRIVATE);
                     SharedPreferences.Editor editor = sharedPreferences.edit();
                     editor.clear();
                     editor.apply();
+
+                    SharedPreferences guestRecent = requireContext()
+                            .getSharedPreferences("recent_views_guest", Context.MODE_PRIVATE);
+                    guestRecent.edit().clear().apply();
 
                     Intent intent = new Intent(getActivity(), Login.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -232,7 +240,7 @@ public class ProfileFragment extends Fragment {
         }
 
         // Set custom font for title and message
-        TextView title = dialog.findViewById(requireContext().getResources().getIdentifier("alertTitle", "id", "android"));
+        @SuppressLint("DiscouragedApi") TextView title = dialog.findViewById(requireContext().getResources().getIdentifier("alertTitle", "id", "android"));
         TextView message = dialog.findViewById(android.R.id.message);
         if (title != null) title.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantari));
         if (message != null) message.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.gantari));
