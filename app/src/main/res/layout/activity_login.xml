@@ -8,34 +8,17 @@
     android:background="#141414"
     tools:context=".Login">
 
-    <TextView
-        android:id="@+id/textView2"
-        android:layout_width="195dp"
-        android:layout_height="81dp"
-        android:fontFamily="@font/harlowsi"
-        android:gravity="center"
-        android:text="MovieHub"
-        android:textColor="@color/white"
-
-        android:textSize="42dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.412"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.307" />
 
     <ImageView
         android:id="@+id/logo"
-        android:layout_width="50dp"
-        android:layout_height="45dp"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.786"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.322"
-        app:srcCompat="@drawable/icon" />
+        app:layout_constraintVertical_bias="0.3"
+        app:srcCompat="@drawable/logo" />
 
     <EditText
         android:id="@+id/editTextUsername"

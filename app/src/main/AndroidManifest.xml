@@ -33,9 +33,6 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".MovieAccSelect"
-            android:exported="false" />
-        <activity
             android:name=".BottomNavigationActivity"
             android:exported="false" />
         <activity
